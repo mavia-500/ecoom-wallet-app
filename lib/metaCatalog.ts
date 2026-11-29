@@ -3,10 +3,14 @@ import trifoldProducts from "@/data/trifoldProducts";
 import cardholderProducts from "@/data/carholderProducts";
 import longwalletProducts from "@/data/longwalletProducts";
 import giftProducts from "@/data/giftProducts";
-import { absoluteUrl, SITE_NAME } from "@/lib/site";
+import { SITE_DEFAULT_URL, SITE_NAME } from "@/lib/site";
 import { productHref } from "@/lib/productSlug";
 
-/** Product feed row — every image for the product is in `image_links`. */
+/**
+ * Meta Commerce requires `image_link` (single JPEG/PNG URL) and optional
+ * `additional_image_link` (comma-separated). Keep `image_links` as the full
+ * list for convenience / existing mappings.
+ */
 export type MetaFeedItem = {
   id: string;
   title: string;
@@ -15,16 +19,16 @@ export type MetaFeedItem = {
   condition: "new";
   price: string;
   link: string;
+  image_link: string;
+  additional_image_link: string;
   /** All product images as comma-separated public HTTPS URLs. */
   image_links: string;
+  /** Meta catalog video column (direct .mp4 download URL). */
+  "video[0].url": string;
   brand: string;
 };
 
 export type MetaCatalogItem = MetaFeedItem & {
-  /** First image (Meta requires `image_link`). */
-  image_link: string;
-  /** Remaining images for Meta `additional_image_link`. */
-  additional_image_link: string;
   sale_price: string;
   product_type: string;
   google_product_category: string;
@@ -37,11 +41,18 @@ type SourceProduct = {
   title: string;
   description: string;
   image: string[];
+  video?: string | string[];
   color: string;
   price: number;
   discountedPrice: number;
   stock: number;
 };
+
+function primaryVideoUrl(video?: string | string[]): string {
+  if (!video) return "";
+  const url = Array.isArray(video) ? video[0] : video;
+  return url ? feedAbsoluteUrl(url) : "";
+}
 
 const GOOGLE_CATEGORY = "5605"; // Wallets
 
@@ -49,10 +60,56 @@ function cleanText(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
 
+/** Always production origin — never localhost from .env.local. */
+function feedAbsoluteUrl(path: string): string {
+  const base = SITE_DEFAULT_URL.replace(/\/$/, "");
+  if (!path || path === "/") return `${base}/`;
+
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const url = new URL(path);
+      // Rewrite accidental localhost / wrong host to production.
+      url.protocol = "https:";
+      url.host = new URL(base).host;
+      return url.href;
+    } catch {
+      return path;
+    }
+  }
+
+  const pathname = path.startsWith("/") ? path : `/${path}`;
+  const encodedPath = pathname
+    .split("/")
+    .map((segment) => (segment ? encodeURIComponent(segment) : ""))
+    .join("/");
+
+  return new URL(encodedPath, `${base}/`).href;
+}
+
+/**
+ * Meta requires JPEG/PNG with Content-Type image/jpeg|png.
+ * Site assets are WebP, so feed images go through /meta-img/... which
+ * returns a real JPEG (static .jpg if present, otherwise converted).
+ */
+function feedImageUrl(assetPath: string): string {
+  const base = SITE_DEFAULT_URL.replace(/\/$/, "");
+  let pathname = assetPath.startsWith("/") ? assetPath : `/${assetPath}`;
+  if (pathname.toLowerCase().endsWith(".webp")) {
+    pathname = `${pathname.slice(0, -5)}.jpg`;
+  } else if (!/\.(jpe?g|png)$/i.test(pathname)) {
+    pathname = `${pathname}.jpg`;
+  }
+  const encodedPath = pathname
+    .split("/")
+    .map((segment) => (segment ? encodeURIComponent(segment) : ""))
+    .join("/");
+  return `${base}/meta-img${encodedPath}`;
+}
+
 function toAbsoluteImages(images: string[]): string[] {
   return images
     .filter(Boolean)
-    .map((src) => absoluteUrl(src))
+    .map((src) => feedImageUrl(src))
     .filter((url, index, arr) => arr.indexOf(url) === index);
 }
 
@@ -67,6 +124,10 @@ function toItem(
     product.image?.length ? product.image : ["/images/logo1.webp"],
   );
   const inStock = (product.stock ?? 0) > 0;
+  const productPath = productHref(categoryPath, product).replace(
+    /^https?:\/\/[^/]+/i,
+    "",
+  );
 
   return {
     id: `${categoryPath}_${product.id}`,
@@ -76,10 +137,11 @@ function toItem(
     condition: "new",
     price: `${product.price.toFixed(2)} PKR`,
     sale_price: hasSale ? `${finalPrice.toFixed(2)} PKR` : "",
-    link: absoluteUrl(productHref(categoryPath, product)),
-    image_links: images.join(","),
-    image_link: images[0],
+    link: feedAbsoluteUrl(productPath),
+    image_link: images[0] ?? "",
     additional_image_link: images.slice(1).join(","),
+    image_links: images.join(","),
+    "video[0].url": primaryVideoUrl(product.video),
     brand: SITE_NAME,
     product_type: productType,
     google_product_category: GOOGLE_CATEGORY,
@@ -113,7 +175,7 @@ function csvEscape(value: string): string {
   return value;
 }
 
-/** User CSV: one `image_links` column with every product image. */
+/** Main Meta feed: standard image columns + video[0].url. */
 const META_FEED_HEADERS = [
   "id",
   "title",
@@ -122,7 +184,10 @@ const META_FEED_HEADERS = [
   "condition",
   "price",
   "link",
+  "image_link",
+  "additional_image_link",
   "image_links",
+  "video[0].url",
   "brand",
 ] as const satisfies readonly (keyof MetaFeedItem)[];
 
@@ -138,6 +203,7 @@ const META_CATALOG_HEADERS = [
   "image_link",
   "additional_image_link",
   "image_links",
+  "video[0].url",
   "brand",
   "product_type",
   "google_product_category",
@@ -155,7 +221,7 @@ function buildCsvFromHeaders<T extends Record<string, string>>(
   return [headers.join(","), ...rows].join("\r\n");
 }
 
-/** Main product CSV: UTF-8 BOM, all images in `image_links`. */
+/** Main product CSV: UTF-8 BOM, Meta-standard image columns. */
 export function buildMetaFeedCsv(): string {
   const items = getMetaCatalogItems();
   const body = buildCsvFromHeaders(items, META_FEED_HEADERS);

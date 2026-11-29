@@ -394,7 +394,7 @@ const bifoldProducts: Product[] = [
       "upto 6 Card Slots.Mini design. Easy to carry. 100% Leather. No cloth stuff is used. Life time warranty of leather. Hand Made and Hand stiech. Luxiours design",
     image: [
       "/assets/bifold/d86553c2-2eb8-4264-9bfb-2ab6de5153f4.webp",
-      "/assets/bifold/73f06b37-41d0-418e-b46d-11a2bf1a8c30 (1).webp",
+      "/assets/bifold/bega-card-holder-2.webp",
     ],
     video: "/assets/bifold/bega-card-holder.mp4",
     color: "Yellow",
