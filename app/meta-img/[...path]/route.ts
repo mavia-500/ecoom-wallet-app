@@ -19,10 +19,10 @@ function safeJoinPublic(...parts: string[]): string | null {
 }
 
 /**
- * Meta catalog requires JPEG/PNG. This route serves a JPEG for any product
- * asset path, converting from WebP when needed.
+ * Meta catalog requires JPEG/PNG. Serves JPEG for feed image URLs by converting
+ * the matching WebP in public/ on the fly (no duplicated .jpg files on disk).
  *
- * Example: /meta-img/assets/bifold/foo.jpg  →  public/assets/bifold/foo.webp|jpg
+ * Example: /meta-img/assets/bifold/foo.jpg  →  public/assets/bifold/foo.webp
  */
 export async function GET(
   _req: NextRequest,

@@ -20,6 +20,8 @@ frontend:
       commands:
         - node scripts/write-amplify-env.cjs
         - npm run build
+        # Keep Amplify SSR package under the 220 MB limit
+        - rm -rf .next/cache
   artifacts:
     baseDirectory: .next
     files:

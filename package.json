@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "meta-feed": "npx tsx scripts/ensure-meta-jpegs.ts && npx tsx scripts/generate-meta-feed.ts"
+    "meta-feed": "npx tsx scripts/generate-meta-feed.ts"
   },
   "dependencies": {
     "axios": "^1.10.0",

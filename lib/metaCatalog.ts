@@ -87,9 +87,8 @@ function feedAbsoluteUrl(path: string): string {
 }
 
 /**
- * Meta requires JPEG/PNG with Content-Type image/jpeg|png.
- * Site assets are WebP, so feed images go through /meta-img/... which
- * returns a real JPEG (static .jpg if present, otherwise converted).
+ * Meta requires JPEG/PNG (image/jpeg|png). Site assets stay WebP only —
+ * /meta-img/... converts WebP→JPEG on the fly (no duplicate .jpg files).
  */
 function feedImageUrl(assetPath: string): string {
   const base = SITE_DEFAULT_URL.replace(/\/$/, "");
