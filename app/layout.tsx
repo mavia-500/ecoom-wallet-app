@@ -22,7 +22,7 @@ import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 const siteUrl = getSiteUrl();
 
 /** Prefer a real product photo for social previews over the logo. */
-const DEFAULT_OG_IMAGE = "/images/wem.webp";
+const DEFAULT_OG_IMAGE = "/images/wem.jpg";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -62,8 +62,8 @@ export const metadata: Metadata = {
     google: "CM6kwdFEJj2jVmf7EeFnksHNJfN7Z6Dmp0MTFPB06ug",
   },
   icons: {
-    icon: [{ url: "/images/logo1.webp", type: "image/webp" }],
-    apple: [{ url: "/images/logo1.webp", type: "image/webp" }],
+    icon: [{ url: "/images/logo1.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/images/logo1.jpg", type: "image/jpeg" }],
   },
   manifest: "/manifest.webmanifest",
   robots: {

@@ -6,8 +6,7 @@ import sharp from "sharp";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const CACHE =
-  "public, max-age=31536000, immutable";
+const CACHE = "public, max-age=31536000, immutable";
 
 function safeJoinPublic(...parts: string[]): string | null {
   const publicRoot = path.join(process.cwd(), "public");
@@ -19,10 +18,9 @@ function safeJoinPublic(...parts: string[]): string | null {
 }
 
 /**
- * Meta catalog requires JPEG/PNG. Serves JPEG for feed image URLs by converting
- * the matching WebP in public/ on the fly (no duplicated .jpg files on disk).
+ * Meta catalog requires JPEG/PNG. Serves the matching file from public/.
  *
- * Example: /meta-img/assets/bifold/foo.jpg  →  public/assets/bifold/foo.webp
+ * Example: /meta-img/assets/bifold/foo.jpg  →  public/assets/bifold/foo.jpg
  */
 export async function GET(
   _req: NextRequest,
@@ -33,18 +31,17 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
-  // Reject path traversal segments
   if (parts.some((p) => p === ".." || p === "." || p.includes("\0"))) {
     return new NextResponse("Not found", { status: 404 });
   }
 
   const rel = parts.join("/");
-  const jpgRel = rel.replace(/\.webp$/i, ".jpg");
-  const webpRel = jpgRel.replace(/\.jpg$/i, ".webp");
+  const jpgRel = rel.replace(/\.(webp|png)$/i, ".jpg");
+  const pngRel = jpgRel.replace(/\.jpg$/i, ".png");
 
   const jpgPath = safeJoinPublic(...jpgRel.split("/"));
-  const webpPath = safeJoinPublic(...webpRel.split("/"));
-  if (!jpgPath || !webpPath) {
+  const pngPath = safeJoinPublic(...pngRel.split("/"));
+  if (!jpgPath || !pngPath) {
     return new NextResponse("Not found", { status: 404 });
   }
 
@@ -60,24 +57,7 @@ export async function GET(
       });
     }
 
-    if (fs.existsSync(webpPath)) {
-      const jpeg = await sharp(webpPath)
-        .jpeg({ quality: 85, mozjpeg: true })
-        .toBuffer();
-      return new NextResponse(new Uint8Array(jpeg), {
-        status: 200,
-        headers: {
-          "Content-Type": "image/jpeg",
-          "Cache-Control": CACHE,
-        },
-      });
-    }
-
-    // Fallback: any other existing image under the same stem
-    const pngPath = safeJoinPublic(
-      ...jpgRel.replace(/\.jpg$/i, ".png").split("/"),
-    );
-    if (pngPath && fs.existsSync(pngPath)) {
+    if (fs.existsSync(pngPath)) {
       const jpeg = await sharp(pngPath)
         .jpeg({ quality: 85, mozjpeg: true })
         .toBuffer();

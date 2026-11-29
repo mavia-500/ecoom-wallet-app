@@ -6,25 +6,25 @@ const collections = [
   {
     href: "/bifoldwallet",
     title: "Bi-Fold",
-    image: "/assets/bifold/honey-tan-slim-bifold-v2-1.webp",
+    image: "/assets/bifold/honey-tan-slim-bifold-v2-1.jpg",
     alt: "bi-fold genuine leather wallet collection",
   },
   {
     href: "/trifoldwallet",
     title: "Tri-Fold",
-    image: "/images/ad.webp",
+    image: "/images/ad.jpg",
     alt: "tri-fold genuine leather wallet collection",
   },
   {
     href: "/cardholder",
     title: "Card Holder",
-    image: "/assets/cardholder/burgundy-wave-cardholder-v2-1.webp",
+    image: "/assets/cardholder/burgundy-wave-cardholder-v2-1.jpg",
     alt: "slim leather card holder collection",
   },
   {
     href: "/longwallet",
     title: "Traveller Wallet",
-    image: "/images/d.webp",
+    image: "/images/d.jpg",
     alt: "Hilyah long leather wallet collection",
   },
 ];

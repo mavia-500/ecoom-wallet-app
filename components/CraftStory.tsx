@@ -14,7 +14,7 @@ const CraftStory = () => {
       >
         <div className="relative min-h-[320px]">
           <Image
-            src="/assets/bifold/honey-tan-slim-bifold-v2-2.webp"
+            src="/assets/bifold/honey-tan-slim-bifold-v2-2.jpg"
             alt="handcrafted honey tan leather bifold on workshop bench"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"

@@ -17,7 +17,7 @@ type ProductLike = {
   reviews?: ReviewLike[];
 };
 
-const DEFAULT_OG_IMAGE = "/images/wem.webp";
+const DEFAULT_OG_IMAGE = "/images/wem.jpg";
 
 export function pageMetadata({
   title,
@@ -187,7 +187,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: SITE_NAME,
     url: site,
-    logo: absoluteUrl("/images/logo1.webp"),
+    logo: absoluteUrl("/images/logo1.jpg"),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description:
       "Premium handcrafted genuine leather wallets for men in Pakistan. Cash on delivery and lifetime leather warranty.",
@@ -224,7 +224,7 @@ export function websiteJsonLd() {
       name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: absoluteUrl("/images/logo1.webp"),
+        url: absoluteUrl("/images/logo1.jpg"),
       },
     },
   };

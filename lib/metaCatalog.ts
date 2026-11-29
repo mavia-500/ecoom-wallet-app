@@ -87,15 +87,13 @@ function feedAbsoluteUrl(path: string): string {
 }
 
 /**
- * Meta requires JPEG/PNG (image/jpeg|png). Site assets stay WebP only —
- * /meta-img/... converts WebP→JPEG on the fly (no duplicate .jpg files).
+ * Meta requires JPEG/PNG. Site assets are already .jpg/.png —
+ * /meta-img/... serves them with the correct Content-Type.
  */
 function feedImageUrl(assetPath: string): string {
   const base = SITE_DEFAULT_URL.replace(/\/$/, "");
   let pathname = assetPath.startsWith("/") ? assetPath : `/${assetPath}`;
-  if (pathname.toLowerCase().endsWith(".webp")) {
-    pathname = `${pathname.slice(0, -5)}.jpg`;
-  } else if (!/\.(jpe?g|png)$/i.test(pathname)) {
+  if (!/\.(jpe?g|png)$/i.test(pathname)) {
     pathname = `${pathname}.jpg`;
   }
   const encodedPath = pathname
@@ -120,7 +118,7 @@ function toItem(
   const finalPrice = product.price - product.discountedPrice;
   const hasSale = product.discountedPrice > 0;
   const images = toAbsoluteImages(
-    product.image?.length ? product.image : ["/images/logo1.webp"],
+    product.image?.length ? product.image : ["/images/logo1.jpg"],
   );
   const inStock = (product.stock ?? 0) > 0;
   const productPath = productHref(categoryPath, product).replace(

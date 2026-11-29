@@ -6,7 +6,7 @@ export default function HomeHero() {
     <section className="relative w-full overflow-hidden bg-[#1a1614]">
       <div className="relative min-h-[min(42vh,360px)] w-full sm:h-[min(58vh,540px)] sm:min-h-0">
         <img
-          src="/assets/bifold/honey-tan-slim-bifold-v2-1.webp"
+          src="/assets/bifold/honey-tan-slim-bifold-v2-1.jpg"
           alt="honey tan slim minimalist bifold leather wallet homepage hero"
           width={1000}
           height={1400}

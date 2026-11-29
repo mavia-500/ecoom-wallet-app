@@ -33,7 +33,7 @@ const Page = () => {
 
       <div className="mt-10 overflow-hidden">
         <img
-          src="/images/wem.webp"
+          src="/images/wem.jpg"
           alt="genuine leather bifold wallet from Hilyah"
           className="h-64 w-full object-cover sm:h-80"
         />

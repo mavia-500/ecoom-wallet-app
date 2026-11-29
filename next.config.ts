@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
-    formats: ["image/webp"],
+    // Keep original JPEG/PNG — do not re-encode to WebP/AVIF
+    unoptimized: true,
     deviceSizes: [390, 640, 750, 828, 1080, 1200],
     imageSizes: [64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
@@ -66,7 +67,7 @@ const nextConfig: NextConfig = {
       {
         key: "Link",
         value:
-          "</images/wem.webp>; rel=preload; as=image; type=image/webp; fetchpriority=high",
+          "</images/wem.jpg>; rel=preload; as=image; type=image/jpeg; fetchpriority=high",
       },
     ];
     return [

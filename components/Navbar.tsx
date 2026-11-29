@@ -84,7 +84,7 @@ const Navbar = () => {
               aria-label="Hilyah home"
             >
               <img
-                src="/images/logo1.webp"
+                src="/images/logo1.jpg"
                 alt="Hilyah genuine leather wallets"
                 width={160}
                 height={56}
@@ -154,7 +154,7 @@ const Navbar = () => {
             style={{ borderColor: "var(--line)" }}
           >
             <img
-              src="/images/logo1.webp"
+              src="/images/logo1.jpg"
               alt="Hilyah genuine leather wallets"
               className="h-11 w-auto object-contain object-center"
             />

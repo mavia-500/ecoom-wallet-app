@@ -19,8 +19,8 @@ const trifoldProducts: Product[] = [
     description:
       "8 Card slots. 2 Cash Compartment. 1 Id compartment. 100% Lether. Best for use",
     image: [
-      "/assets/trifold/Gemini_Generated_Image_ao448yao448yao44.webp",
-      "/assets/trifold/Gemini_Generated_Image_w3y513w3y513w3y5.webp",
+      "/assets/trifold/Gemini_Generated_Image_ao448yao448yao44.jpg",
+      "/assets/trifold/Gemini_Generated_Image_w3y513w3y513w3y5.jpg",
     ],
     color: "Navy Blue",
     price: 3000,
@@ -34,8 +34,8 @@ const trifoldProducts: Product[] = [
     description:
       "Ziper Compartment. Card Slots. Cash Compartment. 100% Leather. Best For travelers",
     image: [
-      "/assets/trifold/Gemini_Generated_Image_4301ll4301ll4301.webp",
-      "/assets/trifold/Gemini_Generated_Image_nrs5acnrs5acnrs5.webp",
+      "/assets/trifold/Gemini_Generated_Image_4301ll4301ll4301.jpg",
+      "/assets/trifold/Gemini_Generated_Image_nrs5acnrs5acnrs5.jpg",
     ],
     color: "Brown",
     price: 2700,
@@ -48,7 +48,7 @@ const trifoldProducts: Product[] = [
     title: "trifold Leather Wallet",
     description:
       "Trifold Wallet. Easy to Carry. Hard Leather. Card Slots. Cash Compartment. Unique Style",
-    image: ["/assets/trifold/17.webp", "/assets/trifold/16.webp"],
+    image: ["/assets/trifold/17.jpg", "/assets/trifold/16.jpg"],
     color: "Grennish Brown",
     price: 3000,
     discountedPrice: 250,
