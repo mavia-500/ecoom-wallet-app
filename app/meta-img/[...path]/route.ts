@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,38 +35,44 @@ export async function GET(
   }
 
   const rel = parts.join("/");
-  const jpgRel = rel.replace(/\.(webp|png)$/i, ".jpg");
-  const pngRel = jpgRel.replace(/\.jpg$/i, ".png");
+  const lower = rel.toLowerCase();
+  const stem = rel.replace(/\.(jpe?g|png|webp)$/i, "");
 
-  const jpgPath = safeJoinPublic(...jpgRel.split("/"));
-  const pngPath = safeJoinPublic(...pngRel.split("/"));
-  if (!jpgPath || !pngPath) {
-    return new NextResponse("Not found", { status: 404 });
+  const candidates: { filePath: string | null; type: string }[] = [
+    {
+      filePath: safeJoinPublic(...`${stem}.jpg`.split("/")),
+      type: "image/jpeg",
+    },
+    {
+      filePath: safeJoinPublic(...`${stem}.jpeg`.split("/")),
+      type: "image/jpeg",
+    },
+    {
+      filePath: safeJoinPublic(...`${stem}.png`.split("/")),
+      type: "image/png",
+    },
+  ];
+
+  // If request already has an extension, try that path first
+  if (/\.(jpe?g|png)$/i.test(lower)) {
+    candidates.unshift({
+      filePath: safeJoinPublic(...rel.split("/")),
+      type: lower.endsWith(".png") ? "image/png" : "image/jpeg",
+    });
   }
 
   try {
-    if (fs.existsSync(jpgPath)) {
-      const buf = fs.readFileSync(jpgPath);
-      return new NextResponse(buf, {
-        status: 200,
-        headers: {
-          "Content-Type": "image/jpeg",
-          "Cache-Control": CACHE,
-        },
-      });
-    }
-
-    if (fs.existsSync(pngPath)) {
-      const jpeg = await sharp(pngPath)
-        .jpeg({ quality: 85, mozjpeg: true })
-        .toBuffer();
-      return new NextResponse(new Uint8Array(jpeg), {
-        status: 200,
-        headers: {
-          "Content-Type": "image/jpeg",
-          "Cache-Control": CACHE,
-        },
-      });
+    for (const { filePath, type } of candidates) {
+      if (filePath && fs.existsSync(filePath)) {
+        const buf = fs.readFileSync(filePath);
+        return new NextResponse(buf, {
+          status: 200,
+          headers: {
+            "Content-Type": type,
+            "Cache-Control": CACHE,
+          },
+        });
+      }
     }
 
     return new NextResponse("Not found", { status: 404 });
