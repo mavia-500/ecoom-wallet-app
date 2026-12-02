@@ -3,8 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiCheck, FiChevronDown, FiEye, FiShoppingCart } from "react-icons/fi";
-import { FaFire } from "react-icons/fa";
+import {
+  IconCheck,
+  IconChevronDown,
+  IconEye,
+  IconFire,
+  IconShoppingCart,
+} from "@/components/icons";
 import ImageSlider from "./ImageSlider";
 import Breadcrumbs from "./Breadcrumbs";
 import { useCart } from "@/context/CartContext";
@@ -209,7 +214,7 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
             <div className="flex flex-col gap-1.5 px-3 pb-3 pt-0.5 text-sm text-[var(--ink)] sm:px-4">
               {viewingCount !== null && (
                 <p className="flex items-center gap-2" aria-live="polite">
-                  <FiEye
+                  <IconEye
                     className="h-4 w-4 shrink-0 text-[var(--ink-soft)]"
                     aria-hidden
                   />
@@ -222,7 +227,7 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
               )}
               {soldProof && (
                 <p className="flex items-center gap-2" aria-live="polite">
-                  <FaFire
+                  <IconFire
                     className="h-3.5 w-3.5 shrink-0 text-[var(--cognac)]"
                     aria-hidden
                   />
@@ -268,7 +273,7 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
                   aria-expanded={descExpanded}
                 >
                   {descExpanded ? "See less" : "See more"}
-                  <FiChevronDown
+                  <IconChevronDown
                     className={`h-4 w-4 transition-transform ${
                       descExpanded ? "rotate-180" : ""
                     }`}
@@ -410,7 +415,7 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
                     {avgRating ? ` · ${avgRating} ★` : ""}
                   </span>
                 </span>
-                <FiChevronDown
+                <IconChevronDown
                   className={`h-5 w-5 flex-shrink-0 text-[var(--ink-soft)] transition-transform duration-200 ${
                     reviewsOpen ? "rotate-180" : ""
                   }`}
@@ -526,9 +531,9 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
             aria-label={added ? "Added to cart" : "Add to cart"}
           >
             {added ? (
-              <FiCheck className="h-5 w-5" aria-hidden />
+              <IconCheck className="h-5 w-5" aria-hidden />
             ) : (
-              <FiShoppingCart className="h-5 w-5" aria-hidden />
+              <IconShoppingCart className="h-5 w-5" aria-hidden />
             )}
           </button>
           <Link

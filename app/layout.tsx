@@ -11,13 +11,10 @@ import MetaPixel from "@/components/MetaPixel";
 import MicrosoftClarity from "@/components/MicrosoftClarity";
 import GoogleTagManager from "@/components/GoogleTagManager";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import PurchaseNotification from "@/components/PurchaseNotification";
+import DeferredPurchaseNotification from "@/components/DeferredPurchaseNotification";
 import { getSearchIndex } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/site";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
-
-// Fonts load via <link> (not next/font/google) so Amplify builds do not hit the
-// known Google Fonts flake: Cannot read properties of null (reading '1').
 
 const siteUrl = getSiteUrl();
 
@@ -112,18 +109,6 @@ export default function RootLayout({
 
   return (
     <html lang="en-PK">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body className="antialiased">
         <MetaPixel />
         <MicrosoftClarity />
@@ -135,7 +120,7 @@ export default function RootLayout({
           <main className="pb-24 lg:pb-0">{children}</main>
           <ScrollToTop />
           <FloatingWhatsApp />
-          <PurchaseNotification products={toastProducts} />
+          <DeferredPurchaseNotification products={toastProducts} />
           <Footer />
           <MobileBottomNav />
         </Providers>

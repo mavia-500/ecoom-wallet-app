@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --font-display: "Cormorant Garamond";
-  --font-body: "Figtree";
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --bg: #f0eeec;
   --bg-deep: #e5e1dc;
   --surface: #faf9f7;
@@ -10,7 +9,6 @@
   --ink-soft: #5c554e;
   --leather: #3f2a1d;
   --cognac: #8a5a32;
-  --cognac-hover: #734a28;
   --olive: #2f4a3c;
   --line: #d4cfc8;
   --sale: #2f4a3c;
@@ -26,48 +24,13 @@ body {
     radial-gradient(ellipse 90% 60% at 100% 0%, rgba(47, 74, 60, 0.06), transparent 45%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
   color: var(--ink);
-  font-family: var(--font-body), "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   min-height: 100vh;
-}
-
-h1,
-h2,
-h3,
-.font-display {
-  font-family: var(--font-display), "Georgia", serif;
-  letter-spacing: -0.02em;
-}
-
-.font-body {
-  font-family: var(--font-body), "Segoe UI", sans-serif;
-  letter-spacing: normal;
-}
-
-/* Plain sans for product names (overrides h2/h3 display serif) */
-.product-title {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
-  letter-spacing: normal;
 }
 
 @layer utilities {
   .animate-marquee {
     animation: marquee 45s linear infinite;
-  }
-
-  .animate-fade-up {
-    animation: fade-up 0.8s ease-out both;
-  }
-
-  .animate-fade-up-delay {
-    animation: fade-up 0.9s ease-out 0.15s both;
-  }
-
-  .animate-fade-up-delay-2 {
-    animation: fade-up 1s ease-out 0.3s both;
-  }
-
-  .text-balance {
-    text-wrap: balance;
   }
 
   @keyframes marquee {
@@ -78,30 +41,6 @@ h3,
       transform: translateX(-50%);
     }
   }
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-.input {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--surface);
-}
-
-.input:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--cognac);
 }
 
 .btn-primary {
@@ -132,7 +71,6 @@ h3,
   color: #faf9f7;
 }
 
-/* Accessibility & usability */
 :focus-visible {
   outline: 2px solid var(--cognac);
   outline-offset: 2px;
@@ -152,9 +90,6 @@ img {
     scroll-behavior: auto;
   }
 
-  .animate-fade-up,
-  .animate-fade-up-delay,
-  .animate-fade-up-delay-2,
   .animate-marquee {
     animation: none !important;
   }

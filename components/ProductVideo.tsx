@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { FiPlay } from "react-icons/fi";
+import { IconPlay } from "@/components/icons";
 
 type ProductVideoProps = {
   src: string;
@@ -64,7 +64,7 @@ export default function ProductVideo({
           />
           <span className="absolute inset-0 bg-black/30 transition group-hover:bg-black/40" />
           <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--leather)] text-[#faf9f7] shadow-lg transition group-hover:scale-105">
-            <FiPlay className="ml-0.5 h-7 w-7" aria-hidden />
+            <IconPlay className="ml-0.5 h-7 w-7" aria-hidden />
           </span>
           <span className="absolute bottom-3 left-3 z-10 rounded-md bg-[var(--leather)]/85 px-2.5 py-1.5 text-xs font-medium text-[#faf9f7] sm:text-sm">
             Video

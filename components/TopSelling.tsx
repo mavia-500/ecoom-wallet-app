@@ -91,6 +91,7 @@ function TopSellingCard({
         images={item.images}
         alt={`${item.title} ${item.color} bestselling leather wallet`}
         href={href}
+        deferExtraImages
         badge={
           <span
             className="pointer-events-none absolute left-2 top-2 z-10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#faf9f7] sm:left-3 sm:top-3 sm:px-2 sm:py-1 sm:text-[11px]"

@@ -3,12 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  FiChevronLeft,
-  FiChevronRight,
-  FiPlay,
-  FiX,
-  FiZoomIn,
-} from "react-icons/fi";
+  IconChevronLeft,
+  IconChevronRight,
+  IconPlay,
+  IconX,
+  IconZoomIn,
+} from "@/components/icons";
 import ProductVideo from "./ProductVideo";
 
 interface ImageSliderProps {
@@ -108,7 +108,7 @@ function ZoomLightbox({
           className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#faf9f7]/15 text-[#faf9f7]"
           aria-label="Close gallery"
         >
-          <FiX className="h-5 w-5" />
+          <IconX className="h-5 w-5" />
         </button>
       </div>
 
@@ -150,7 +150,7 @@ function ZoomLightbox({
               className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#faf9f7]/90 text-[#1a1614] shadow disabled:pointer-events-none disabled:opacity-30 sm:left-4"
               aria-label="Previous image"
             >
-              <FiChevronLeft className="h-6 w-6" />
+              <IconChevronLeft className="h-6 w-6" />
             </button>
             <button
               type="button"
@@ -159,7 +159,7 @@ function ZoomLightbox({
               className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#faf9f7]/90 text-[#1a1614] shadow disabled:pointer-events-none disabled:opacity-30 sm:right-4"
               aria-label="Next image"
             >
-              <FiChevronRight className="h-6 w-6" />
+              <IconChevronRight className="h-6 w-6" />
             </button>
           </>
         )}
@@ -289,7 +289,7 @@ function ZoomableSlide({
         className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-md bg-[var(--leather)]/85 px-2.5 py-1.5 text-xs font-medium text-[#faf9f7] shadow sm:text-sm"
         aria-label="Open zoom view"
       >
-        <FiZoomIn className="h-4 w-4" aria-hidden />
+        <IconZoomIn className="h-4 w-4" aria-hidden />
         Zoom
       </button>
     </div>
@@ -412,7 +412,7 @@ const ImageSlider = ({
               className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--surface)]/90 text-[var(--ink)] shadow"
               aria-label="Previous media"
             >
-              <FiChevronLeft className="h-5 w-5" />
+              <IconChevronLeft className="h-5 w-5" />
             </button>
             <button
               type="button"
@@ -420,7 +420,7 @@ const ImageSlider = ({
               className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--surface)]/90 text-[var(--ink)] shadow"
               aria-label="Next media"
             >
-              <FiChevronRight className="h-5 w-5" />
+              <IconChevronRight className="h-5 w-5" />
             </button>
             <p className="absolute bottom-3 right-3 z-10 rounded bg-[var(--leather)]/80 px-2 py-1 text-xs text-[#faf9f7]">
               {currentIndex + 1} / {slides.length}
@@ -468,7 +468,7 @@ const ImageSlider = ({
                 />
                 {slide.type === "video" && (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/35">
-                    <FiPlay className="h-5 w-5 text-white" aria-hidden />
+                    <IconPlay className="h-5 w-5 text-white" aria-hidden />
                   </span>
                 )}
               </button>

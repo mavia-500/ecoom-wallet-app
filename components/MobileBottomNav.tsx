@@ -2,29 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiBook, FiCreditCard, FiLayers, FiMap } from "react-icons/fi";
+import {
+  IconBook,
+  IconCreditCard,
+  IconLayers,
+  IconMap,
+} from "@/components/icons";
 import { useCart } from "@/context/CartContext";
 
 const items = [
   {
     href: "/bifoldwallet",
     label: "Bifold",
-    icon: FiBook,
+    icon: IconBook,
   },
   {
     href: "/cardholder",
     label: "Card-Holder",
-    icon: FiCreditCard,
+    icon: IconCreditCard,
   },
   {
     href: "/trifoldwallet",
     label: "Trifold",
-    icon: FiLayers,
+    icon: IconLayers,
   },
   {
     href: "/longwallet",
     label: "Traveller Wallet",
-    icon: FiMap,
+    icon: IconMap,
   },
 ] as const;
 

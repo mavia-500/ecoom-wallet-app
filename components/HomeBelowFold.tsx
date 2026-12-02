@@ -1,11 +1,5 @@
 import PremiumCollection from "@/components/PremiumCollection";
-import FlashSale from "@/components/FlashSale";
-import TopSelling from "@/components/TopSelling";
-import LeatherWallet from "@/components/LeatherWallet";
-import Collections from "@/components/Collections";
-import CraftStory from "@/components/CraftStory";
-import HomeReviews from "@/components/HomeReviews";
-import HomeFAQ from "@/components/HomeFAQ";
+import HomeBelowFoldLazy from "@/components/HomeBelowFoldLazy";
 
 type ProductTeaser = {
   title: string;
@@ -15,7 +9,10 @@ type ProductTeaser = {
   link: string;
 };
 
-/** Server-rendered below-fold home sections visible without JS for SEO. */
+/**
+ * Premium stays eager (near first viewport). Everything below is deferred
+ * until scroll via HomeBelowFoldLazy so images are not fetched on initial load.
+ */
 export default function HomeBelowFold({
   productData,
 }: {
@@ -24,13 +21,7 @@ export default function HomeBelowFold({
   return (
     <>
       <PremiumCollection />
-      <FlashSale />
-      <TopSelling />
-      <LeatherWallet productData={productData} />
-      <Collections />
-      <CraftStory />
-      <HomeReviews />
-      <HomeFAQ />
+      <HomeBelowFoldLazy productData={productData} />
     </>
   );
 }

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiPhone } from "react-icons/fi";
+import { IconPhone } from "@/components/icons";
 import SocialMediaLinks from "./SocialMediaLinks";
 import NewsletterForm from "./NewsletterForm";
 
@@ -32,7 +32,7 @@ const Footer = () => {
                 href="tel:+923285478737"
                 className="inline-flex items-center gap-2 underline-offset-2 hover:underline"
               >
-                <FiPhone className="h-4 w-4 shrink-0" aria-hidden />
+                <IconPhone className="h-4 w-4 shrink-0" aria-hidden />
                 +92 328 5478737
               </a>
             </p>

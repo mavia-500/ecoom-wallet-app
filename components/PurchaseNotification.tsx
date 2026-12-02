@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiCheck, FiX } from "react-icons/fi";
+import { IconCheck, IconX } from "@/components/icons";
 import { productSlug } from "@/lib/productSlug";
 
 type ToastProduct = {
@@ -184,7 +184,7 @@ export default function PurchaseNotification({
               className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--olive)] text-white"
               aria-hidden
             >
-              <FiCheck className="h-2.5 w-2.5" strokeWidth={3} />
+              <IconCheck className="h-2.5 w-2.5" strokeWidth={3} />
             </span>
             <span className="font-medium text-[var(--olive)]">Verified</span>
           </p>
@@ -199,7 +199,7 @@ export default function PurchaseNotification({
           className="absolute right-1.5 top-1.5 rounded p-1 text-[var(--ink-soft)] hover:bg-[var(--bg-deep)] hover:text-[var(--ink)]"
           aria-label="Dismiss purchase notification"
         >
-          <FiX className="h-3.5 w-3.5" />
+          <IconX className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>

@@ -2,9 +2,8 @@
 
 import React, { useMemo, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import axios from "axios";
 import Link from "next/link";
-import { FaWhatsappSquare } from "react-icons/fa";
+import { IconWhatsappSquare } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
 import { buildMetaUserData, trackMetaEvent } from "@/lib/metaPixel";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
@@ -81,12 +80,17 @@ function PlaceOrderContent() {
     submittingRef.current = true;
     setLoading(true);
     try {
-      const res = await axios.post("/api/order", {
-        formData,
-        cartItems: orderItems,
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formData, cartItems: orderItems }),
       });
-      if (res.status === 200) {
-        const id = res.data.orderId as string;
+      const data = (await res.json()) as {
+        orderId?: string;
+        message?: string;
+      };
+      if (res.ok) {
+        const id = data.orderId as string;
         const lines = orderItems
           .map((item) => {
             const unit = item.price - item.discountedPrice;
@@ -134,14 +138,15 @@ function PlaceOrderContent() {
         setOrderPlace(true);
         setError(null);
         setOrderId(id);
-        setStatusMessage(res.data.message || "Order placed successfully!");
+        setStatusMessage(data.message || "Order placed successfully!");
       } else {
-        setError(res.data.message);
+        setError(data.message ?? null);
         submittingRef.current = false;
       }
-    } catch (err: any) {
-      console.error(err.response?.data?.message || err.message);
-      setError(err.response?.data?.message || "An error occurred");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "An error occurred";
+      console.error(message);
+      setError(message);
       submittingRef.current = false;
     } finally {
       setLoading(false);
@@ -283,7 +288,7 @@ function PlaceOrderContent() {
                   disabled
                   className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white"
                 >
-                  <FaWhatsappSquare className="text-xl" />
+                  <IconWhatsappSquare className="text-xl" />
                   Also notify shop on WhatsApp
                 </button>
               ) : (
@@ -293,7 +298,7 @@ function PlaceOrderContent() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white"
                 >
-                  <FaWhatsappSquare className="text-xl" />
+                  <IconWhatsappSquare className="text-xl" />
                   Also notify shop on WhatsApp
                 </a>
               )}
@@ -545,7 +550,7 @@ function PlaceOrderContent() {
               rel="noopener noreferrer"
               aria-label="WhatsApp support"
             >
-              <FaWhatsappSquare className="text-4xl text-[#25D366]" />
+              <IconWhatsappSquare className="text-4xl text-[#25D366]" />
             </a>
           </div>
         )}

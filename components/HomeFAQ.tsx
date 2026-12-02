@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
-import { FiChevronDown } from "react-icons/fi";
+import { IconChevronDown } from "@/components/icons";
 import { homeFaqs } from "@/data/faqs";
 
 const HomeFAQ = () => {
@@ -38,7 +38,7 @@ const HomeFAQ = () => {
                 aria-expanded={isOpen}
               >
                 <span className="font-medium text-[var(--ink)]">{item.q}</span>
-                <FiChevronDown
+                <IconChevronDown
                   className={`h-5 w-5 flex-shrink-0 text-[var(--cognac)] transition-transform ${
                     isOpen ? "rotate-180" : ""
                   }`}

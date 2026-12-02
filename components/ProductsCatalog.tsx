@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FiChevronDown } from "react-icons/fi";
+import { IconChevronDown } from "@/components/icons";
 import { ProductCard } from "@/components/ProductCard";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import {
@@ -179,7 +179,7 @@ export default function ProductsCatalog({
                 style={{ borderColor: "var(--line)" }}
               >
                 <span className="truncate font-medium">{selectedCategory}</span>
-                <FiChevronDown
+                <IconChevronDown
                   className={`h-4 w-4 shrink-0 text-[var(--ink-soft)] transition-transform duration-200 ${
                     categoryOpen ? "rotate-180" : ""
                   }`}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 
 type CardImageCarouselProps = {
   images: string[];
@@ -13,6 +13,7 @@ type CardImageCarouselProps = {
   sizes?: string;
   badge?: React.ReactNode;
   priority?: boolean;
+  deferExtraImages?: boolean;
 };
 
 export default function CardImageCarousel({
@@ -113,7 +114,7 @@ export default function CardImageCarousel({
             }}
             className="absolute left-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--surface)]/90 text-[var(--ink)] shadow sm:flex"
           >
-            <FiChevronLeft className="h-4 w-4" />
+            <IconChevronLeft className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -124,7 +125,7 @@ export default function CardImageCarousel({
             }}
             className="absolute right-2 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--surface)]/90 text-[var(--ink)] shadow sm:flex"
           >
-            <FiChevronRight className="h-4 w-4" />
+            <IconChevronRight className="h-4 w-4" />
           </button>
           <div className="pointer-events-none absolute bottom-3 left-0 right-0 z-10 flex justify-center gap-1.5">
             {gallery.map((_, index) => (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { FiMinus, FiPlus, FiTrash2, FiX } from "react-icons/fi";
+import { IconMinus, IconPlus, IconTrash, IconX } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
 import { productHref } from "@/lib/productSlug";
 import { DELIVERY_CHARGE } from "@/lib/pricing";
@@ -70,7 +70,7 @@ export default function CartDrawer() {
             className="inline-flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink)] hover:bg-[var(--bg-deep)]"
             aria-label="Close cart"
           >
-            <FiX className="h-5 w-5" />
+            <IconX className="h-5 w-5" />
           </button>
         </div>
 
@@ -149,7 +149,7 @@ export default function CartDrawer() {
                               )
                             }
                           >
-                            <FiMinus className="h-3.5 w-3.5" />
+                            <IconMinus className="h-3.5 w-3.5" />
                           </button>
                           <span className="min-w-7 text-center text-xs font-semibold">
                             {item.quantity}
@@ -166,7 +166,7 @@ export default function CartDrawer() {
                               )
                             }
                           >
-                            <FiPlus className="h-3.5 w-3.5" />
+                            <IconPlus className="h-3.5 w-3.5" />
                           </button>
                         </div>
                         <button
@@ -175,7 +175,7 @@ export default function CartDrawer() {
                           className="rounded-md p-2 text-[var(--ink-soft)] hover:bg-[var(--bg-deep)] hover:text-[var(--cognac)]"
                           onClick={() => removeItem(item.id, item.category)}
                         >
-                          <FiTrash2 className="h-4 w-4" />
+                          <IconTrash className="h-4 w-4" />
                         </button>
                       </div>
                     </div>

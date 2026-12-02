@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { v4 as uuidv4 } from "uuid";
 import dbConnect from "@/config/db";
 import Orders from "@/models/order";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
@@ -108,7 +107,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const orderId = uuidv4();
+  const orderId = crypto.randomUUID();
   const body = await req.json();
   const { fullName, email, phone, address, province, city, notes } =
     body.formData || {};

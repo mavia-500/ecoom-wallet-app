@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { FiSearch, FiX } from "react-icons/fi";
+import { IconSearch, IconX } from "@/components/icons";
 import {
   categoryLabel,
   searchProducts,
@@ -36,25 +36,29 @@ type SearchBarProps = {
   variant?: "icon" | "inline";
   onNavigate?: () => void;
   className?: string;
+  /** Open the overlay immediately (used when the deferred trigger was clicked). */
+  initialOpen?: boolean;
 };
 
 export default function SearchBar({
   variant = "icon",
   onNavigate,
   className = "",
+  initialOpen = false,
 }: SearchBarProps) {
   const router = useRouter();
   const inputId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [query, setQuery] = useState("");
+  const [wantsIndex, setWantsIndex] = useState(() => initialOpen);
   const [searchIndex, setSearchIndex] = useState<SearchProduct[]>(
     () => cachedSearchIndex ?? []
   );
 
   useEffect(() => {
-    if (!open && !query.trim() && variant !== "inline") return;
+    if (!open && !query.trim() && !wantsIndex) return;
     if (cachedSearchIndex) {
       if (searchIndex.length === 0) setSearchIndex(cachedSearchIndex);
       return;
@@ -66,7 +70,7 @@ export default function SearchBar({
     return () => {
       active = false;
     };
-  }, [open, query, variant, searchIndex.length]);
+  }, [open, query, wantsIndex, searchIndex.length]);
 
   const results = useMemo(
     () => searchProducts(searchIndex, query, 8),
@@ -151,7 +155,7 @@ export default function SearchBar({
           <label htmlFor={inputId} className="sr-only">
             Search products
           </label>
-          <FiSearch
+          <IconSearch
             className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--ink-soft)]"
             aria-hidden
           />
@@ -160,6 +164,10 @@ export default function SearchBar({
             id={inputId}
             type="search"
             value={query}
+            onFocus={() => {
+              setWantsIndex(true);
+              void loadSearchIndex();
+            }}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products…"
             autoComplete="off"
@@ -173,7 +181,7 @@ export default function SearchBar({
               className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[var(--ink-soft)] hover:bg-[var(--surface)]"
               aria-label="Clear search"
             >
-              <FiX className="h-5 w-5" />
+              <IconX className="h-5 w-5" />
             </button>
           ) : null}
         </form>
@@ -200,14 +208,23 @@ export default function SearchBar({
     <div ref={rootRef} className={className}>
       <button
         type="button"
-        onMouseEnter={() => void loadSearchIndex()}
-        onFocus={() => void loadSearchIndex()}
-        onClick={() => setOpen(true)}
+        onMouseEnter={() => {
+          setWantsIndex(true);
+          void loadSearchIndex();
+        }}
+        onFocus={() => {
+          setWantsIndex(true);
+          void loadSearchIndex();
+        }}
+        onClick={() => {
+          setWantsIndex(true);
+          setOpen(true);
+        }}
         className="inline-flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink)] hover:bg-[var(--bg-deep)]"
         aria-label="Search products"
         aria-expanded={open}
       >
-        <FiSearch className="h-6 w-6" />
+        <IconSearch className="h-6 w-6" />
       </button>
 
       {open ? (
@@ -225,7 +242,7 @@ export default function SearchBar({
               <label htmlFor={inputId} className="sr-only">
                 Search products
               </label>
-              <FiSearch
+              <IconSearch
                 className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--ink-soft)]"
                 aria-hidden
               />
@@ -234,6 +251,10 @@ export default function SearchBar({
                 id={inputId}
                 type="search"
                 value={query}
+                onFocus={() => {
+                  setWantsIndex(true);
+                  void loadSearchIndex();
+                }}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search products…"
                 autoComplete="off"
@@ -247,7 +268,7 @@ export default function SearchBar({
               className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-md text-[var(--ink)] hover:bg-[var(--bg-deep)]"
               aria-label="Close search"
             >
-              <FiX className="h-6 w-6" />
+              <IconX className="h-6 w-6" />
             </button>
           </div>
 
