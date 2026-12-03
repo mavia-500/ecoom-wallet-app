@@ -81,7 +81,12 @@ export default function ProductVideo({
           controlsList="nodownload"
           onClick={(e) => e.stopPropagation()}
         >
-          <source src={src} type="video/mp4" />
+          <source
+            src={src}
+            type={
+              /\.mov($|\?)/i.test(src) ? "video/quicktime" : "video/mp4"
+            }
+          />
           Your browser does not support the video tag.
         </video>
       )}

@@ -27,7 +27,10 @@ export default function SalePage() {
           }),
         ]}
       />
-      <LcpPreload href={products[0]?.image[0]} />
+      <LcpPreload
+        href={products[0]?.image[0]}
+        hrefs={[products[1]?.image[0]]}
+      />
       <SaleCatalog products={products} />
     </>
   );

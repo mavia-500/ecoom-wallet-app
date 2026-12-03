@@ -27,7 +27,10 @@ export default function ProductsPage() {
           }),
         ]}
       />
-      <LcpPreload href={products[0]?.image[0]} />
+      <LcpPreload
+        href={products[0]?.image[0]}
+        hrefs={[products[1]?.image[0]]}
+      />
       <Suspense
         fallback={
           <div className="px-4 py-16 text-center text-sm text-[var(--ink-soft)]">

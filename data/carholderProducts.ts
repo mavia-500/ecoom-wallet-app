@@ -158,8 +158,11 @@ const cardholderProducts: Product[] = [
     image: [
       "/assets/cardholder/mustard-slim-cardholder-v2-2.jpg",
       "/assets/cardholder/mustard-slim-cardholder-v2-1.jpg",
+      "/assets/cardholder/mustard-slim-cardholder-v2-3.jpg", // size chart
     ],
-    video: "/assets/cardholder/mustard-slim-wave-cardholder.mp4",
+    // video: "/assets/cardholder/mustard-slim-wave-cardholder.mp4",
+    // video: "/assets/cardholder/mustard-slim-wave-cardholder-img1059.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/cardholder/mustard-slim-wave-cardholder-img1059.mp4",
     color: "Mustard",
     price: 2499,
     discountedPrice: 0,
@@ -419,7 +422,9 @@ const cardholderProducts: Product[] = [
       "/assets/cardholder/charcoal-snap-cardholder-v2-3.jpg",
       "/assets/cardholder/charcoal-snap-cardholder-v2-4.jpg",
     ],
-    video: "/assets/cardholder/charcoal-snap-cardholder-v2.mp4",
+    // video: "/assets/cardholder/charcoal-snap-cardholder-v2.mp4",
+    // video: "/assets/cardholder/charcoal-snap-cardholder-img1060.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/cardholder/charcoal-snap-cardholder-img1060.mp4",
     color: "Charcoal",
     price: 4000,
     discountedPrice: 1800,

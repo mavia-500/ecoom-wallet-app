@@ -208,7 +208,10 @@ const bifoldProducts: Product[] = [
     image: [
       "/assets/bifold/cognac-curved-bifold-1.jpg",
       "/assets/bifold/cognac-curved-bifold-2.jpg",
+      "/assets/bifold/cognac-curved-bifold-3.jpg", // size chart
     ],
+    // video: "/assets/bifold/cognac-curved-bifold-img1056.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/bifold/cognac-curved-bifold-img1056.mp4",
     color: "Cognac",
     price: 3300,
     discountedPrice: 0,
@@ -456,12 +459,20 @@ const bifoldProducts: Product[] = [
     title: "Cognac Snap Vertical Bifold Wallet",
     description:
       "Handcrafted vertical bifold in rich cognac pull-up leather with a secure silver snap tab closure. Opens to two card pockets with curved edges and oval thumb slides for quick card access, plus a slim layered build for cash and extras. Thick cream contrast stitching, burnished edges, and an embossed mark on the front rustic crazy-horse character that ages beautifully. Genuine leather, pocket-friendly size, lifetime leather warranty. Cash on delivery across Pakistan.",
+    // image: [
+    //   "/assets/bifold/cognac-snap-bifold-1.jpg",
+    //   "/assets/bifold/cognac-snap-bifold-2.jpg",
+    //   "/assets/bifold/cognac-snap-bifold-3.jpg",
+    // ],
     image: [
-      "/assets/bifold/cognac-snap-bifold-1.jpg",
-      "/assets/bifold/cognac-snap-bifold-2.jpg",
-      "/assets/bifold/cognac-snap-bifold-3.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-1.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-2.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-3.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-4.jpg", // size chart
     ],
-    video: "/assets/bifold/cognac-snap-bifold.mp4",
+    // video: "/assets/bifold/cognac-snap-bifold.mp4",
+    // video: "/assets/bifold/cognac-snap-bifold-img1057.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/bifold/cognac-snap-bifold-img1057.mp4",
     color: "Cognac",
     price: 3200,
     discountedPrice: 150,

@@ -179,7 +179,8 @@ export default function CategoryCatalog({
                   key={product.id}
                   product={product}
                   category={category}
-                  priority={index === 0}
+                  // First mobile row is 2 columns — both can be LCP.
+                  priority={index < 2}
                 />
               ))}
             </div>

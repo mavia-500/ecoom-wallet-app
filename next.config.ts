@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   compress: true,
+  // Inline small Tailwind CSS into HTML to remove the render-blocking
+  // stylesheet request (production only; no UI/logic change).
+  experimental: {
+    inlineCss: true,
+  },
   images: {
     // Keep original JPEG/PNG — do not re-encode to WebP/AVIF
     unoptimized: true,

@@ -280,7 +280,8 @@ export default function ProductsCatalog({
                   key={`${product.category}-${product.id}`}
                   product={product}
                   category={product.category}
-                  priority={index === 0}
+                  // First mobile row is 2 columns — both can be LCP.
+                  priority={index < 2}
                 />
               ))}
             </div>

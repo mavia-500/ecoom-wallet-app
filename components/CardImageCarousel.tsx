@@ -87,8 +87,10 @@ export default function CardImageCarousel({
                   }
                   fill
                   sizes={sizes}
-                  fetchPriority="low"
-                  loading="lazy"
+                  // Above-fold priority cards must never lazy-load their LCP image.
+                  fetchPriority={priority && index === 0 ? "high" : "low"}
+                  loading={priority && index === 0 ? "eager" : "lazy"}
+                  priority={priority && index === 0}
                   quality={65}
                   className="object-cover object-center"
                   draggable={false}
