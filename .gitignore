@@ -38,6 +38,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# large originals kept offline (not deployed)
+/media-archive/
+.tmp-ffmpeg/
+.tmp-lh/
+.tmp-lh2/
+.tmp-perf/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
