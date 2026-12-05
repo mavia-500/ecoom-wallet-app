@@ -9,8 +9,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "meta-feed": "npx tsx scripts/generate-meta-feed.ts"
+    "lint": "next lint"
   },
   "dependencies": {
     "jsonwebtoken": "^9.0.2",

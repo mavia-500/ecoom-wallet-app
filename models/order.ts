@@ -16,8 +16,8 @@ export interface OrderDocument extends Document {
   email?: string;
   phone: string;
   address: string;
-  province: string;
-  city: string;
+  province?: string;
+  city?: string;
   notes?: string;
   items: OrderItem[];
   subtotal: number;
@@ -33,8 +33,8 @@ const orderSchema = new Schema(
     email: { type: String },
     phone: { type: String, required: true },
     address: { type: String, required: true },
-    province: { type: String, required: true },
-    city: { type: String, required: true },
+    province: { type: String },
+    city: { type: String },
     notes: { type: String },
     items: { type: Array, default: [] },
     subtotal: { type: Number, required: true },

@@ -30,6 +30,26 @@ const cardholderProducts: Product[] = [
   //   reviews: generateReviews(1, "cardholder"),
   // },
   {
+    id: 36,
+    title: "Charcoal Snap Flap Card Holder",
+    description:
+      "This slim card holder is handmade from deep charcoal leather with a soft matte finish. Matching black stitching and a strong metal snap keep it neat and secure when closed.\nThe front has a curved thumb-cut pocket so you can pull out your main cards with one hand. Behind the flap there is space for extra cards or a few folded notes. It is palm-size and thin, so it sits comfortably in a front pocket.\nMade from genuine leather only — no cheap cloth lining. The charcoal tone stays smart for daily wear and slowly picks up a natural shine as you use it.\nKey features\nGenuine charcoal leather\nSecure metal snap flap\nQuick-access thumb-cut card pocket\nRoom for extra cards or folded cash\nSlim front-pocket friendly size\nBlack tonal hand stitching\nLifetime leather warranty\n\nPerfect for\nMinimal everyday carry, office use, travel, and gifts for men.\n\nCare tip\nKeep away from heavy water. Wipe with a soft dry cloth and condition lightly now and then to keep the leather soft.\nCash on delivery available across Pakistan.",
+    image: [
+      "/assets/cardholder/charcoal-snap-cardholder-v2-1.jpg",
+      "/assets/cardholder/charcoal-snap-cardholder-v2-2.jpg",
+      "/assets/cardholder/charcoal-snap-cardholder-v2-3.jpg",
+      "/assets/cardholder/charcoal-snap-cardholder-v2-4.jpg",
+    ],
+    // video: "/assets/cardholder/charcoal-snap-cardholder-v2.mp4",
+    // video: "/assets/cardholder/charcoal-snap-cardholder-img1060.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/cardholder/charcoal-snap-cardholder-img1060.mp4",
+    color: "Charcoal",
+    price: 4000,
+    discountedPrice: 1800,
+    stock: 12,
+    reviews: generateReviews(36, "cardholder"),
+  },
+  {
     id: 28,
     title: "Diagonal Pocket Slim Card Holder",
     description:
@@ -411,27 +431,6 @@ const cardholderProducts: Product[] = [
     stock: 26,
     reviews: generateReviews(35, "cardholder"),
   },
-  {
-    id: 36,
-    title: "Charcoal Snap Flap Card Holder",
-    description:
-      "This slim card holder is handmade from deep charcoal leather with a soft matte finish. Matching black stitching and a strong metal snap keep it neat and secure when closed.\nThe front has a curved thumb-cut pocket so you can pull out your main cards with one hand. Behind the flap there is space for extra cards or a few folded notes. It is palm-size and thin, so it sits comfortably in a front pocket.\nMade from genuine leather only — no cheap cloth lining. The charcoal tone stays smart for daily wear and slowly picks up a natural shine as you use it.\nKey features\nGenuine charcoal leather\nSecure metal snap flap\nQuick-access thumb-cut card pocket\nRoom for extra cards or folded cash\nSlim front-pocket friendly size\nBlack tonal hand stitching\nLifetime leather warranty\n\nPerfect for\nMinimal everyday carry, office use, travel, and gifts for men.\n\nCare tip\nKeep away from heavy water. Wipe with a soft dry cloth and condition lightly now and then to keep the leather soft.\nCash on delivery available across Pakistan.",
-    image: [
-      "/assets/cardholder/charcoal-snap-cardholder-v2-1.jpg",
-      "/assets/cardholder/charcoal-snap-cardholder-v2-2.jpg",
-      "/assets/cardholder/charcoal-snap-cardholder-v2-3.jpg",
-      "/assets/cardholder/charcoal-snap-cardholder-v2-4.jpg",
-    ],
-    // video: "/assets/cardholder/charcoal-snap-cardholder-v2.mp4",
-    // video: "/assets/cardholder/charcoal-snap-cardholder-img1060.mov", // original HEVC .mov (Chrome can't play)
-    video: "/assets/cardholder/charcoal-snap-cardholder-img1060.mp4",
-    color: "Charcoal",
-    price: 4000,
-    discountedPrice: 1800,
-    stock: 12,
-    reviews: generateReviews(36, "cardholder"),
-  },
-
   // {
   //   id: 2,
   //   title: "Slim Minimalist Card Holder",

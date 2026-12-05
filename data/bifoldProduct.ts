@@ -18,6 +18,44 @@ interface Product {
 
 const bifoldProducts: Product[] = [
   {
+    id: 25,
+    title: "Cognac Curved-Slot Handcrafted Bifold",
+    description:
+      "Handcrafted bifold in warm cognac pull-up leather with thick tonal stitching and burnished edges. Opens to two card pockets with ergonomic curved cutouts for easy grip, plus a full-length cash compartment that holds notes without fuss. Closed it forms a slim sleeve with a soft U-notch for quick access full-grain character that lightens and darkens with use into a personal patina. Built for everyday carry: rugged, refined, and made to last. Genuine leather, lifetime leather warranty, cash on delivery across Pakistan.",
+    image: [
+      "/assets/bifold/cognac-curved-bifold-1.jpg",
+      "/assets/bifold/cognac-curved-bifold-2.jpg",
+      "/assets/bifold/cognac-curved-bifold-3.jpg", // size chart
+    ],
+    // video: "/assets/bifold/cognac-curved-bifold-img1056.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/bifold/cognac-curved-bifold-img1056.mp4",
+    color: "Cognac",
+    price: 3300,
+    discountedPrice: 0,
+    stock: 25,
+    reviews: generateReviews(25, "bifold"),
+  },
+  {
+    id: 20,
+    title: "Cognac Snap Vertical Bifold Wallet",
+    description:
+      "Handcrafted vertical bifold in rich cognac pull-up leather with a secure silver snap tab closure. Opens to two card pockets with curved edges and oval thumb slides for quick card access, plus a slim layered build for cash and extras. Thick cream contrast stitching, burnished edges, and an embossed mark on the front rustic crazy-horse character that ages beautifully. Genuine leather, pocket-friendly size, lifetime leather warranty. Cash on delivery across Pakistan.",
+    image: [
+      "/assets/bifold/cognac-snap-bifold-new-1.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-2.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-3.jpg",
+      "/assets/bifold/cognac-snap-bifold-new-4.jpg", // size chart
+    ],
+    // video: "/assets/bifold/cognac-snap-bifold.mp4",
+    // video: "/assets/bifold/cognac-snap-bifold-img1057.mov", // original HEVC .mov (Chrome can't play)
+    video: "/assets/bifold/cognac-snap-bifold-img1057.mp4",
+    color: "Cognac",
+    price: 3200,
+    discountedPrice: 150,
+    stock: 18,
+    reviews: generateReviews(20, "bifold"),
+  },
+  {
     id: 34,
     title: "Cognac Circle-Inlay Gold-Stitch Bifold",
     description:
@@ -199,24 +237,6 @@ const bifoldProducts: Product[] = [
     discountedPrice: 101,
     stock: 8,
     reviews: generateReviews(24, "bifold"),
-  },
-  {
-    id: 25,
-    title: "Cognac Curved-Slot Handcrafted Bifold",
-    description:
-      "Handcrafted bifold in warm cognac pull-up leather with thick tonal stitching and burnished edges. Opens to two card pockets with ergonomic curved cutouts for easy grip, plus a full-length cash compartment that holds notes without fuss. Closed it forms a slim sleeve with a soft U-notch for quick access full-grain character that lightens and darkens with use into a personal patina. Built for everyday carry: rugged, refined, and made to last. Genuine leather, lifetime leather warranty, cash on delivery across Pakistan.",
-    image: [
-      "/assets/bifold/cognac-curved-bifold-1.jpg",
-      "/assets/bifold/cognac-curved-bifold-2.jpg",
-      "/assets/bifold/cognac-curved-bifold-3.jpg", // size chart
-    ],
-    // video: "/assets/bifold/cognac-curved-bifold-img1056.mov", // original HEVC .mov (Chrome can't play)
-    video: "/assets/bifold/cognac-curved-bifold-img1056.mp4",
-    color: "Cognac",
-    price: 3300,
-    discountedPrice: 0,
-    stock: 25,
-    reviews: generateReviews(25, "bifold"),
   },
   {
     id: 26,
@@ -453,31 +473,6 @@ const bifoldProducts: Product[] = [
     discountedPrice: 100,
     stock: 37,
     reviews: generateReviews(18, "bifold"),
-  },
-  {
-    id: 20,
-    title: "Cognac Snap Vertical Bifold Wallet",
-    description:
-      "Handcrafted vertical bifold in rich cognac pull-up leather with a secure silver snap tab closure. Opens to two card pockets with curved edges and oval thumb slides for quick card access, plus a slim layered build for cash and extras. Thick cream contrast stitching, burnished edges, and an embossed mark on the front rustic crazy-horse character that ages beautifully. Genuine leather, pocket-friendly size, lifetime leather warranty. Cash on delivery across Pakistan.",
-    // image: [
-    //   "/assets/bifold/cognac-snap-bifold-1.jpg",
-    //   "/assets/bifold/cognac-snap-bifold-2.jpg",
-    //   "/assets/bifold/cognac-snap-bifold-3.jpg",
-    // ],
-    image: [
-      "/assets/bifold/cognac-snap-bifold-new-1.jpg",
-      "/assets/bifold/cognac-snap-bifold-new-2.jpg",
-      "/assets/bifold/cognac-snap-bifold-new-3.jpg",
-      "/assets/bifold/cognac-snap-bifold-new-4.jpg", // size chart
-    ],
-    // video: "/assets/bifold/cognac-snap-bifold.mp4",
-    // video: "/assets/bifold/cognac-snap-bifold-img1057.mov", // original HEVC .mov (Chrome can't play)
-    video: "/assets/bifold/cognac-snap-bifold-img1057.mp4",
-    color: "Cognac",
-    price: 3200,
-    discountedPrice: 150,
-    stock: 18,
-    reviews: generateReviews(20, "bifold"),
   },
   {
     id: 21,

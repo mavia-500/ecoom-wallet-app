@@ -99,7 +99,7 @@ function PlaceOrderContent() {
           .join("\n");
 
         const waText = encodeURIComponent(
-          `New Hilyah Order\nOrder ID: ${id}\nName: ${formData.fullName}\nEmail: ${formData.email || "Not provided"}\nPhone: ${formData.phone}\nAddress: ${formData.address}\nProvince: ${formData.province}\nCity: ${formData.city}\nNotes: ${formData.notes || "None"}\n\nItems:\n${lines}\n\nSubtotal: Rs ${subtotal}\nDelivery: Rs ${DELIVERY_CHARGE}\nTotal: Rs ${orderTotal}`,
+          `New Hilyah Order\nOrder ID: ${id}\nName: ${formData.fullName}\nEmail: ${formData.email || "Not provided"}\nPhone: ${formData.phone}\nAddress: ${formData.address}\nProvince: ${formData.province || "Not provided"}\nCity: ${formData.city || "Not provided"}\nNotes: ${formData.notes || "None"}\n\nItems:\n${lines}\n\nSubtotal: Rs ${subtotal}\nDelivery: Rs ${DELIVERY_CHARGE}\nTotal: Rs ${orderTotal}`,
         );
 
         setWhatsappUrl(`https://wa.me/923285478737?text=${waText}`);
@@ -450,7 +450,6 @@ function PlaceOrderContent() {
                     placeholder="e.g. Punjab"
                     className={inputClass}
                     style={inputStyle}
-                    required
                     name="province"
                     onChange={handleChange}
                   />
@@ -464,7 +463,6 @@ function PlaceOrderContent() {
                     placeholder="e.g. Lahore"
                     className={inputClass}
                     style={inputStyle}
-                    required
                     name="city"
                     autoComplete="address-level2"
                     onChange={handleChange}
@@ -517,16 +515,12 @@ function PlaceOrderContent() {
                   loading ||
                   !formData.fullName ||
                   !formData.address ||
-                  !formData.province ||
-                  !formData.city ||
                   !formData.phone
                 }
                 className={`w-full rounded-md py-3.5 text-sm font-semibold transition ${
                   loading ||
                   !formData.fullName ||
                   !formData.address ||
-                  !formData.province ||
-                  !formData.city ||
                   !formData.phone
                     ? "cursor-not-allowed bg-[var(--bg-deep)] text-[var(--ink-soft)]"
                     : "btn-primary"

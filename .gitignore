@@ -45,6 +45,10 @@ yarn-error.log*
 .tmp-lh2/
 .tmp-perf/
 
+# Meta feed snapshots (live feeds come from API routes / middleware)
+/public/meta-feed.csv
+/public/hilyah-meta-feed.csv
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

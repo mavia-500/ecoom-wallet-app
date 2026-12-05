@@ -114,7 +114,7 @@ export async function POST(req: Request) {
 
   const items = normalizeItems(body);
 
-  if (!fullName || !phone || !address || !province || !city) {
+  if (!fullName || !phone || !address) {
     return NextResponse.json(
       {
         message:
@@ -172,8 +172,8 @@ export async function POST(req: Request) {
     <p><strong>Email:</strong> ${email || "Not provided"}</p>
     <p><strong>Phone:</strong> ${phone}</p>
     <p><strong>Address:</strong> ${address}</p>
-    <p><strong>Province:</strong> ${province}</p>
-    <p><strong>City:</strong> ${city}</p>
+    <p><strong>Province:</strong> ${province || "Not provided"}</p>
+    <p><strong>City:</strong> ${city || "Not provided"}</p>
     <p><strong>Notes:</strong> ${notes || " "}</p>
     <h3>Items</h3>
     <table style="border-collapse:collapse;width:100%;font-size:14px;">
@@ -212,8 +212,8 @@ export async function POST(req: Request) {
     email: email || "",
     phone,
     address,
-    province,
-    city,
+    province: province || "",
+    city: city || "",
     notes: notes || "",
     items: lines.map((line) => ({
       id: line.id,
