@@ -19,7 +19,28 @@ export type MetaUserData = {
   ct?: string;
   st?: string;
   country?: string;
+  external_id?: string;
 };
+
+const VISITOR_ID_KEY = "hilyah_vid";
+
+/** Stable per-browser visitor id for Meta external_id; undefined if storage is blocked. */
+export function getMetaVisitorId(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    let id = window.localStorage.getItem(VISITOR_ID_KEY);
+    if (!id) {
+      id =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+      window.localStorage.setItem(VISITOR_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
+}
 
 type TrackOptions = {
   /** Meta eventID for Pixel ↔ CAPI deduplication. */
@@ -79,6 +100,8 @@ export function buildMetaUserData(input: {
   if (ln) data.ln = ln;
   if (ct) data.ct = ct;
   if (st) data.st = st;
+  const externalId = getMetaVisitorId();
+  if (externalId) data.external_id = externalId;
   return data;
 }
 
@@ -86,7 +109,10 @@ export function buildMetaUserData(input: {
 function applyUserData(userData?: MetaUserData) {
   if (!userData || !window.fbq) return;
   const hasAny = Object.keys(userData).some(
-    (k) => k !== "country" && Boolean(userData[k as keyof MetaUserData]),
+    (k) =>
+      k !== "country" &&
+      k !== "external_id" &&
+      Boolean(userData[k as keyof MetaUserData]),
   );
   if (!hasAny) return;
   // Re-init with customer data updates matching for following events (no PageView).

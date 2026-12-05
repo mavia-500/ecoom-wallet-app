@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { META_PIXEL_ID, trackMetaEvent } from "@/lib/metaPixel";
+import {
+  META_PIXEL_ID,
+  getMetaVisitorId,
+  trackMetaEvent,
+} from "@/lib/metaPixel";
 
 /**
  * Original bug (since first install): the Meta base snippet ends with
@@ -61,7 +65,12 @@ export default function MetaPixel() {
       // Disable Meta autoConfig before init so button-click / estimated Purchase
       // (ob3_plugin-set_ / cs_est) does not duplicate our manual Purchase.
       window.fbq?.("set", "autoConfig", false, META_PIXEL_ID);
-      window.fbq?.("init", META_PIXEL_ID);
+      const externalId = getMetaVisitorId();
+      if (externalId) {
+        window.fbq?.("init", META_PIXEL_ID, { external_id: externalId });
+      } else {
+        window.fbq?.("init", META_PIXEL_ID);
+      }
       // Re-assert after init in case fbevents.js resets opt-ins on load.
       window.fbq?.("set", "autoConfig", false, META_PIXEL_ID);
       // Dedupe key so a Strict Mode remount cannot send PageView twice.
