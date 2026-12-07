@@ -119,7 +119,6 @@ export async function sendMetaCapiPurchase(input: MetaCapiPurchaseInput) {
       },
     ],
   };
-
   try {
     const url = `https://graph.facebook.com/v21.0/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`;
     const res = await fetch(url, {
@@ -129,13 +128,21 @@ export async function sendMetaCapiPurchase(input: MetaCapiPurchaseInput) {
     });
     const json = (await res.json().catch(() => ({}))) as {
       events_received?: number;
-      error?: { message?: string };
+      error?: { message?: string; type?: string; code?: number };
     };
     if (!res.ok) {
-      console.error("Meta CAPI Purchase failed:", json?.error?.message || json);
-      return { sent: false, reason: "api_error" as const };
+      console.error("Meta CAPI Purchase failed:", json?.error || json);
+      return {
+        sent: false,
+        reason: "api_error" as const,
+        errorMessage: json?.error?.message,
+      };
     }
-    return { sent: true, reason: "ok" as const, eventsReceived: json.events_received };
+    return {
+      sent: true,
+      reason: "ok" as const,
+      eventsReceived: json.events_received,
+    };
   } catch (error) {
     console.error("Meta CAPI Purchase exception:", error);
     return { sent: false, reason: "exception" as const };

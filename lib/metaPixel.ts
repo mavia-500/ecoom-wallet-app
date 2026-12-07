@@ -165,8 +165,8 @@ async function hashUserData(
 }
 
 /**
- * Guaranteed Advanced Matching path: send hashed ud[] on the Pixel /tr request.
- * fbq('init') Advanced Matching is unreliable after an earlier init without PII.
+ * Sends hashed phone/name/email/country on the Pixel /tr request.
+ * This is what made Advanced Matching fields appear in Test Events.
  */
 function sendHashedUserDataPurchase(
   eventID: string,
@@ -202,9 +202,8 @@ function sendHashedUserDataPurchase(
     q.set("cd[content_ids]", JSON.stringify(params.content_ids));
   }
 
-  const url = `https://www.facebook.com/tr/?${q.toString()}`;
   const img = new Image();
-  img.src = url;
+  img.src = `https://www.facebook.com/tr/?${q.toString()}`;
 }
 
 /**
@@ -280,9 +279,9 @@ export function trackMetaEvent(
       }
     };
 
-    // Purchase with customer fields: ONE browser hit only — hashed /tr
-    // request with ud[] (phone/name/country). Do not also fbq('track'),
-    // or Test Events shows two Browser Purchases for the same event_id.
+    // Purchase with customer fields: the /tr request is the only browser hit.
+    // The server copy comes from /api/order (Conversions API), so no
+    // fbq('track') here — that would add a second Browser and a mirrored Server event.
     if (event === "Purchase" && enriching && eventID && userData) {
       const plain = withExternalId(userData);
       void hashUserData(plain)

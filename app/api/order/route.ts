@@ -232,44 +232,42 @@ export async function POST(req: Request) {
     emailed,
   });
 
-  // Server Purchase with hashed phone/name/country (same event_id as Pixel).
-  // Requires META_CAPI_ACCESS_TOKEN — without it Meta only mirrors the browser event.
-  void sendMetaCapiPurchase({
-    orderId,
-    value: total,
-    currency: "PKR",
-    contentName: lines.map((line) => line.title).join(", "),
-    contentIds: lines.map(
-      (line) => `${line.category || "product"}_${line.id}`,
-    ),
-    numItems: lines.reduce((sum, line) => sum + line.qty, 0),
-    fullName,
-    email,
-    phone,
-    city,
-    province,
-    externalId: metaExternalId,
-    cookieHeader: req.headers.get("cookie"),
-    clientUserAgent: req.headers.get("user-agent"),
-    clientIp:
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip"),
-    eventSourceUrl: "https://www.hilyah.online/placeorder",
-  })
-    .then((result) => {
-      if (!result.sent) {
-        console.warn(
-          "Meta CAPI Purchase not sent:",
-          result.reason,
-          result.reason === "token_missing"
-            ? "(set META_CAPI_ACCESS_TOKEN in env)"
-            : "",
-        );
-      }
-    })
-    .catch((error) => {
-      console.error("Meta CAPI send skipped/failed:", error);
+  // Await CAPI before responding — background void calls are often killed on
+  // Vercel/serverless right after the HTTP response is sent.
+  let capiSent = false;
+  let capiReason = "not_attempted";
+  try {
+    const capi = await sendMetaCapiPurchase({
+      orderId,
+      value: total,
+      currency: "PKR",
+      contentName: lines.map((line) => line.title).join(", "),
+      contentIds: lines.map(
+        (line) => `${line.category || "product"}_${line.id}`,
+      ),
+      numItems: lines.reduce((sum, line) => sum + line.qty, 0),
+      fullName,
+      email,
+      phone,
+      city,
+      province,
+      externalId: metaExternalId,
+      cookieHeader: req.headers.get("cookie"),
+      clientUserAgent: req.headers.get("user-agent"),
+      clientIp:
+        req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        req.headers.get("x-real-ip"),
+      eventSourceUrl: "https://www.hilyah.online/placeorder",
     });
+    capiSent = capi.sent;
+    capiReason = capi.reason;
+    if (!capi.sent) {
+      console.warn("Meta CAPI Purchase not sent:", capi.reason);
+    }
+  } catch (error) {
+    capiReason = "exception";
+    console.error("Meta CAPI send skipped/failed:", error);
+  }
 
   if (emailed || saved) {
     return NextResponse.json(
@@ -278,6 +276,8 @@ export async function POST(req: Request) {
         orderId,
         emailed,
         saved,
+        capiSent,
+        capiReason,
         ...flags,
       },
       { status: 200 },
