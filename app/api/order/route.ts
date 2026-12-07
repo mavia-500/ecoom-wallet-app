@@ -233,7 +233,7 @@ export async function POST(req: Request) {
   });
 
   // Server Purchase with hashed phone/name/country (same event_id as Pixel).
-  // Skips quietly when META_CAPI_ACCESS_TOKEN is not set.
+  // Requires META_CAPI_ACCESS_TOKEN — without it Meta only mirrors the browser event.
   void sendMetaCapiPurchase({
     orderId,
     value: total,
@@ -255,9 +255,21 @@ export async function POST(req: Request) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip"),
     eventSourceUrl: "https://www.hilyah.online/placeorder",
-  }).catch((error) => {
-    console.error("Meta CAPI send skipped/failed:", error);
-  });
+  })
+    .then((result) => {
+      if (!result.sent) {
+        console.warn(
+          "Meta CAPI Purchase not sent:",
+          result.reason,
+          result.reason === "token_missing"
+            ? "(set META_CAPI_ACCESS_TOKEN in env)"
+            : "",
+        );
+      }
+    })
+    .catch((error) => {
+      console.error("Meta CAPI send skipped/failed:", error);
+    });
 
   if (emailed || saved) {
     return NextResponse.json(

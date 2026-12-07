@@ -71,7 +71,9 @@ export async function sendMetaCapiPurchase(input: MetaCapiPurchaseInput) {
   const em = clean(input.email);
   const ph = normalizePhone(input.phone);
   const ct = cleanCity(input.city);
-  const st = clean(input.province);
+  const stRaw = clean(input.province);
+  // Meta wants 2-letter region codes only; skip free-text provinces.
+  const st = stRaw.length === 2 ? stRaw : "";
 
   const userData: Record<string, string | string[]> = {
     country: [sha256("pk")],

@@ -99,7 +99,9 @@ export function buildMetaUserData(input: {
   const em = clean(input.email);
   const ph = normalizeMetaPhone(input.phone);
   const ct = cleanCity(input.city);
-  const st = clean(input.province);
+  // Meta wants 2-letter region codes; skip free-text provinces (e.g. "punjab").
+  const stRaw = clean(input.province);
+  const st = stRaw.length === 2 ? stRaw : "";
 
   const data: MetaUserData = { country: "pk" };
   if (em) data.em = em;
@@ -130,38 +132,113 @@ function withExternalId(userData?: MetaUserData): MetaUserData {
   return data;
 }
 
+function readCookie(name: string): string {
+  if (typeof document === "undefined") return "";
+  const parts = document.cookie.split(";").map((p) => p.trim());
+  const match = parts.find((p) => p.startsWith(`${name}=`));
+  if (!match) return "";
+  return decodeURIComponent(match.slice(name.length + 1));
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const encoded = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", encoded);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/** SHA-256 hash every Advanced Matching field (Meta accepts pre-hashed values). */
+async function hashUserData(
+  userData: MetaUserData,
+): Promise<Record<string, string>> {
+  const entries = Object.entries(userData).filter(
+    (entry): entry is [string, string] => Boolean(entry[1]),
+  );
+  const hashed: Record<string, string> = {};
+  await Promise.all(
+    entries.map(async ([key, value]) => {
+      hashed[key] = await sha256Hex(value);
+    }),
+  );
+  return hashed;
+}
+
+/**
+ * Guaranteed Advanced Matching path: send hashed ud[] on the Pixel /tr request.
+ * fbq('init') Advanced Matching is unreliable after an earlier init without PII.
+ */
+function sendHashedUserDataPurchase(
+  eventID: string,
+  params: MetaEventParams | undefined,
+  hashedUd: Record<string, string>,
+) {
+  const q = new URLSearchParams();
+  q.set("id", META_PIXEL_ID);
+  q.set("ev", "Purchase");
+  q.set("eid", eventID);
+  q.set("noscript", "1");
+  q.set("dl", window.location.href);
+
+  const fbp = readCookie("_fbp");
+  const fbc = readCookie("_fbc");
+  if (fbp) q.set("fbp", fbp);
+  if (fbc) q.set("fbc", fbc);
+
+  for (const [key, value] of Object.entries(hashedUd)) {
+    q.set(`ud[${key}]`, value);
+  }
+
+  if (params?.value != null) q.set("cd[value]", String(params.value));
+  if (params?.currency) q.set("cd[currency]", String(params.currency));
+  if (params?.content_name)
+    q.set("cd[content_name]", String(params.content_name));
+  if (params?.content_type)
+    q.set("cd[content_type]", String(params.content_type));
+  if (params?.num_items != null)
+    q.set("cd[num_items]", String(params.num_items));
+  if (params?.order_id) q.set("cd[order_id]", String(params.order_id));
+  if (Array.isArray(params?.content_ids)) {
+    q.set("cd[content_ids]", JSON.stringify(params.content_ids));
+  }
+
+  const url = `https://www.facebook.com/tr/?${q.toString()}`;
+  const img = new Image();
+  img.src = url;
+}
+
 /**
  * Attach Advanced Matching before track.
- * Meta often only keeps AM from the first init — so checkout must init
- * for the first time WITH phone/name, not with external_id alone.
+ * Prefer pre-hashed values; also keep plaintext init as a fallback.
  */
-function applyUserData(userData?: MetaUserData) {
+function applyUserData(
+  userData?: MetaUserData,
+  hashedUd?: Record<string, string>,
+) {
   if (!window.fbq) return;
 
-  const data = withExternalId(userData);
-  const hasMatch = hasCustomerMatchFields(data);
-  const hasAny = Object.keys(data).some((k) =>
-    Boolean(data[k as keyof MetaUserData]),
-  );
+  const plain = withExternalId(userData);
+  const payload = hashedUd && Object.keys(hashedUd).length > 0 ? hashedUd : plain;
+  const hasMatch = hasCustomerMatchFields(plain);
+  const hasAny = Object.keys(payload).length > 0;
   if (!hasAny) return;
 
   if (!window.__hilyahFbConfigured) {
     window.fbq("set", "autoConfig", false, META_PIXEL_ID);
-    window.fbq("init", META_PIXEL_ID, data);
+    window.fbq("init", META_PIXEL_ID, payload);
     window.fbq("set", "autoConfig", false, META_PIXEL_ID);
     window.__hilyahFbConfigured = true;
     return;
   }
 
-  if (!hasMatch && !data.external_id) return;
+  if (!hasMatch && !plain.external_id) return;
 
-  // Already configured (e.g. earlier PageView). Re-apply both ways Meta accepts.
   try {
-    window.fbq("set", "userData", data);
+    window.fbq("set", "userData", payload);
   } catch {
     // Older fbevents builds may not support set userData.
   }
-  window.fbq("init", META_PIXEL_ID, data);
+  window.fbq("init", META_PIXEL_ID, payload);
 }
 
 /** Fire a Meta Pixel event; retries briefly if the script is still loading. */
@@ -191,13 +268,10 @@ export function trackMetaEvent(
     // Mark before calling fbq so overlapping retries cannot double-send.
     fired?.add(dedupeKey);
 
-    // If Pixel already inited earlier without phone/name, re-apply AM then
-    // wait briefly so Meta attaches fields before Purchase leaves the browser.
-    const wasConfigured = Boolean(window.__hilyahFbConfigured);
     const enriching = hasCustomerMatchFields(userData);
-    applyUserData(userData);
+    const wasConfigured = Boolean(window.__hilyahFbConfigured);
 
-    const send = () => {
+    const sendTrack = () => {
       if (!window.fbq) return;
       if (eventID) {
         window.fbq("track", event, params ?? {}, { eventID });
@@ -206,10 +280,32 @@ export function trackMetaEvent(
       }
     };
 
+    // Purchase with customer fields: hash + /tr ud[] beacon (reliable AM),
+    // then init/track so Meta's JS path and auto CAPI mirror still run.
+    if (event === "Purchase" && enriching && eventID && userData) {
+      const plain = withExternalId(userData);
+      void hashUserData(plain)
+        .then((hashedUd) => {
+          sendHashedUserDataPurchase(eventID, params, hashedUd);
+          applyUserData(plain, hashedUd);
+          if (wasConfigured) {
+            window.setTimeout(sendTrack, 150);
+          } else {
+            sendTrack();
+          }
+        })
+        .catch(() => {
+          applyUserData(plain);
+          sendTrack();
+        });
+      return true;
+    }
+
+    applyUserData(userData);
     if (wasConfigured && enriching) {
-      window.setTimeout(send, 150);
+      window.setTimeout(sendTrack, 150);
     } else {
-      send();
+      sendTrack();
     }
     return true;
   };
