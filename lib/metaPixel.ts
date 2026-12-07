@@ -4,7 +4,10 @@ declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void;
     __hilyahMetaFired?: Set<string>;
+    /** Script stub/loader finished (may not have called fbq init yet). */
     __hilyahPixelInit?: boolean;
+    /** True after the first real fbq('init', pixelId, …) for this tab. */
+    __hilyahFbConfigured?: boolean;
   }
 }
 
@@ -68,6 +71,11 @@ function clean(value?: string) {
   return (value || "").trim().toLowerCase();
 }
 
+/** Meta wants city lowercase with spaces removed (e.g. menlopark). */
+function cleanCity(value?: string) {
+  return clean(value).replace(/\s+/g, "");
+}
+
 /** Normalize PK phone to digits with country code (e.g. 923001234567). */
 export function normalizeMetaPhone(phone?: string) {
   let digits = (phone || "").replace(/\D/g, "");
@@ -90,7 +98,7 @@ export function buildMetaUserData(input: {
   const ln = clean(parts.slice(1).join(" "));
   const em = clean(input.email);
   const ph = normalizeMetaPhone(input.phone);
-  const ct = clean(input.city);
+  const ct = cleanCity(input.city);
   const st = clean(input.province);
 
   const data: MetaUserData = { country: "pk" };
@@ -105,18 +113,55 @@ export function buildMetaUserData(input: {
   return data;
 }
 
-/** Attach Advanced Matching to the pixel before the next track call. */
+function hasCustomerMatchFields(userData?: MetaUserData) {
+  if (!userData) return false;
+  return Boolean(
+    userData.em || userData.ph || userData.fn || userData.ln || userData.ct,
+  );
+}
+
+function withExternalId(userData?: MetaUserData): MetaUserData {
+  const data: MetaUserData = { ...(userData || {}) };
+  if (!data.external_id) {
+    const externalId = getMetaVisitorId();
+    if (externalId) data.external_id = externalId;
+  }
+  if (!data.country) data.country = "pk";
+  return data;
+}
+
+/**
+ * Attach Advanced Matching before track.
+ * Meta often only keeps AM from the first init — so checkout must init
+ * for the first time WITH phone/name, not with external_id alone.
+ */
 function applyUserData(userData?: MetaUserData) {
-  if (!userData || !window.fbq) return;
-  const hasAny = Object.keys(userData).some(
-    (k) =>
-      k !== "country" &&
-      k !== "external_id" &&
-      Boolean(userData[k as keyof MetaUserData]),
+  if (!window.fbq) return;
+
+  const data = withExternalId(userData);
+  const hasMatch = hasCustomerMatchFields(data);
+  const hasAny = Object.keys(data).some((k) =>
+    Boolean(data[k as keyof MetaUserData]),
   );
   if (!hasAny) return;
-  // Re-init with customer data updates matching for following events (no PageView).
-  window.fbq("init", META_PIXEL_ID, userData);
+
+  if (!window.__hilyahFbConfigured) {
+    window.fbq("set", "autoConfig", false, META_PIXEL_ID);
+    window.fbq("init", META_PIXEL_ID, data);
+    window.fbq("set", "autoConfig", false, META_PIXEL_ID);
+    window.__hilyahFbConfigured = true;
+    return;
+  }
+
+  if (!hasMatch && !data.external_id) return;
+
+  // Already configured (e.g. earlier PageView). Re-apply both ways Meta accepts.
+  try {
+    window.fbq("set", "userData", data);
+  } catch {
+    // Older fbevents builds may not support set userData.
+  }
+  window.fbq("init", META_PIXEL_ID, data);
 }
 
 /** Fire a Meta Pixel event; retries briefly if the script is still loading. */
@@ -146,12 +191,25 @@ export function trackMetaEvent(
     // Mark before calling fbq so overlapping retries cannot double-send.
     fired?.add(dedupeKey);
 
+    // If Pixel already inited earlier without phone/name, re-apply AM then
+    // wait briefly so Meta attaches fields before Purchase leaves the browser.
+    const wasConfigured = Boolean(window.__hilyahFbConfigured);
+    const enriching = hasCustomerMatchFields(userData);
     applyUserData(userData);
 
-    if (eventID) {
-      window.fbq("track", event, params ?? {}, { eventID });
+    const send = () => {
+      if (!window.fbq) return;
+      if (eventID) {
+        window.fbq("track", event, params ?? {}, { eventID });
+      } else {
+        window.fbq("track", event, params);
+      }
+    };
+
+    if (wasConfigured && enriching) {
+      window.setTimeout(send, 150);
     } else {
-      window.fbq("track", event, params);
+      send();
     }
     return true;
   };

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import dbConnect from "@/config/db";
 import Orders from "@/models/order";
+import { sendMetaCapiPurchase } from "@/lib/metaCapi";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -111,6 +112,8 @@ export async function POST(req: Request) {
   const body = await req.json();
   const { fullName, email, phone, address, province, city, notes } =
     body.formData || {};
+  const metaExternalId =
+    typeof body.metaExternalId === "string" ? body.metaExternalId : "";
 
   const items = normalizeItems(body);
 
@@ -227,6 +230,33 @@ export async function POST(req: Request) {
     delivery: DELIVERY_CHARGE,
     total,
     emailed,
+  });
+
+  // Server Purchase with hashed phone/name/country (same event_id as Pixel).
+  // Skips quietly when META_CAPI_ACCESS_TOKEN is not set.
+  void sendMetaCapiPurchase({
+    orderId,
+    value: total,
+    currency: "PKR",
+    contentName: lines.map((line) => line.title).join(", "),
+    contentIds: lines.map(
+      (line) => `${line.category || "product"}_${line.id}`,
+    ),
+    numItems: lines.reduce((sum, line) => sum + line.qty, 0),
+    fullName,
+    email,
+    phone,
+    city,
+    province,
+    externalId: metaExternalId,
+    cookieHeader: req.headers.get("cookie"),
+    clientUserAgent: req.headers.get("user-agent"),
+    clientIp:
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip"),
+    eventSourceUrl: "https://www.hilyah.online/placeorder",
+  }).catch((error) => {
+    console.error("Meta CAPI send skipped/failed:", error);
   });
 
   if (emailed || saved) {

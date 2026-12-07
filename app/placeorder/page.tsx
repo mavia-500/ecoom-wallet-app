@@ -5,7 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { IconWhatsappSquare } from "@/components/icons";
 import { useCart } from "@/context/CartContext";
-import { buildMetaUserData, trackMetaEvent } from "@/lib/metaPixel";
+import {
+  buildMetaUserData,
+  getMetaVisitorId,
+  trackMetaEvent,
+} from "@/lib/metaPixel";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
 interface FormData {
@@ -83,7 +87,11 @@ function PlaceOrderContent() {
       const res = await fetch("/api/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formData, cartItems: orderItems }),
+        body: JSON.stringify({
+          formData,
+          cartItems: orderItems,
+          metaExternalId: getMetaVisitorId() || "",
+        }),
       });
       const data = (await res.json()) as {
         orderId?: string;
