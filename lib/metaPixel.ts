@@ -280,19 +280,15 @@ export function trackMetaEvent(
       }
     };
 
-    // Purchase with customer fields: hash + /tr ud[] beacon (reliable AM),
-    // then init/track so Meta's JS path and auto CAPI mirror still run.
+    // Purchase with customer fields: ONE browser hit only — hashed /tr
+    // request with ud[] (phone/name/country). Do not also fbq('track'),
+    // or Test Events shows two Browser Purchases for the same event_id.
     if (event === "Purchase" && enriching && eventID && userData) {
       const plain = withExternalId(userData);
       void hashUserData(plain)
         .then((hashedUd) => {
-          sendHashedUserDataPurchase(eventID, params, hashedUd);
           applyUserData(plain, hashedUd);
-          if (wasConfigured) {
-            window.setTimeout(sendTrack, 150);
-          } else {
-            sendTrack();
-          }
+          sendHashedUserDataPurchase(eventID, params, hashedUd);
         })
         .catch(() => {
           applyUserData(plain);
