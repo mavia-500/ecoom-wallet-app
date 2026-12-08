@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -28,6 +29,11 @@ export default function NewsletterForm() {
         return;
       }
 
+      trackTikTokEvent("Subscribe", undefined, {
+        eventID: `sub:${email.trim().toLowerCase()}`,
+        email,
+        identify: true,
+      });
       setStatus("success");
       setMessage(data.message || "Thanks for subscribing!");
       setEmail("");

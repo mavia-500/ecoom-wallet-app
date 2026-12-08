@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState, Suspense } from "react";
+import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { IconWhatsappSquare } from "@/components/icons";
@@ -10,6 +10,7 @@ import {
   getMetaVisitorId,
   trackMetaEvent,
 } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
 interface FormData {
@@ -30,6 +31,7 @@ function PlaceOrderContent() {
   const submittingRef = useRef(false);
   /** Ensures one Purchase per successful order id (no double-fire). */
   const purchaseFiredRef = useRef<string | null>(null);
+  const initiateCheckoutFiredRef = useRef(false);
 
   const [placeOrder, setOrderPlace] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +75,34 @@ function PlaceOrderContent() {
     notes: "",
   });
 
+  // TikTok InitiateCheckout once cart/items are ready on this page.
+  useEffect(() => {
+    if (initiateCheckoutFiredRef.current || !isReady || orderItems.length === 0)
+      return;
+    initiateCheckoutFiredRef.current = true;
+    const contentIds = orderItems.map((item) => `${item.category}_${item.id}`);
+    trackTikTokEvent(
+      "InitiateCheckout",
+      {
+        contents: orderItems.map((item) => {
+          const unit = item.price - item.discountedPrice;
+          return {
+            content_id: `${item.category}_${item.id}`,
+            content_type: "product",
+            content_name: item.title,
+            content_category: item.category,
+            price: unit,
+            num_items: item.quantity,
+          };
+        }),
+        value: orderTotal,
+        currency: "PKR",
+      },
+      { eventID: `ic:${contentIds.join("|")}` },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per checkout visit
+  }, [isReady, orderTotal]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submittingRef.current || loading) return;
@@ -114,31 +144,52 @@ function PlaceOrderContent() {
         // One Purchase only: same order id never fires twice (code or remount).
         if (purchaseFiredRef.current !== id) {
           purchaseFiredRef.current = id;
-          trackMetaEvent(
+          const purchaseParams = {
+            value: orderTotal,
+            currency: "PKR",
+            content_name: orderItems.map((item) => item.title).join(", "),
+            content_ids: orderItems.map(
+              (item) => `${item.category}_${item.id}`,
+            ),
+            content_type: "product",
+            num_items: orderItems.reduce(
+              (sum, item) => sum + item.quantity,
+              0,
+            ),
+            order_id: id,
+          };
+          trackMetaEvent("Purchase", purchaseParams, {
+            eventID: id,
+            userData: buildMetaUserData({
+              fullName: formData.fullName,
+              email: formData.email,
+              phone: formData.phone,
+              city: formData.city,
+              province: formData.province,
+            }),
+          });
+          trackTikTokEvent(
             "Purchase",
             {
+              contents: orderItems.map((item) => {
+                const unit = item.price - item.discountedPrice;
+                return {
+                  content_id: `${item.category}_${item.id}`,
+                  content_type: "product",
+                  content_name: item.title,
+                  content_category: item.category,
+                  price: unit,
+                  num_items: item.quantity,
+                };
+              }),
               value: orderTotal,
               currency: "PKR",
-              content_name: orderItems.map((item) => item.title).join(", "),
-              content_ids: orderItems.map(
-                (item) => `${item.category}_${item.id}`,
-              ),
-              content_type: "product",
-              num_items: orderItems.reduce(
-                (sum, item) => sum + item.quantity,
-                0,
-              ),
               order_id: id,
             },
             {
               eventID: id,
-              userData: buildMetaUserData({
-                fullName: formData.fullName,
-                email: formData.email,
-                phone: formData.phone,
-                city: formData.city,
-                province: formData.province,
-              }),
+              email: formData.email,
+              phone: formData.phone,
             },
           );
         }

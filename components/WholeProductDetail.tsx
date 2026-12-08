@@ -16,6 +16,7 @@ import { useCart } from "@/context/CartContext";
 import { extraReviewMeta, loadExtraReviews } from "@/data/extraReviews";
 import { productImageAlts } from "@/lib/imageAlt";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 
 interface Review {
   id: number;
@@ -101,12 +102,26 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
     const finalPrice = products.price - products.discountedPrice;
     const contentId = `${category}_${products.id}`;
     // One ViewContent per product per tab session (blocks Strict Mode doubles).
-    trackMetaEvent(
+    const viewParams = {
+      content_ids: [contentId],
+      content_type: "product",
+      content_name: products.title,
+      value: finalPrice,
+      currency: "PKR",
+    };
+    trackMetaEvent("ViewContent", viewParams, { eventID: `vc:${contentId}` });
+    trackTikTokEvent(
       "ViewContent",
       {
-        content_ids: [contentId],
-        content_type: "product",
-        content_name: products.title,
+        contents: [
+          {
+            content_id: contentId,
+            content_type: "product",
+            content_name: products.title,
+            content_category: category,
+            price: finalPrice,
+          },
+        ],
         value: finalPrice,
         currency: "PKR",
       },

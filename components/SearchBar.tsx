@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { IconSearch, IconX } from "@/components/icons";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 import {
   categoryLabel,
   searchProducts,
@@ -137,6 +138,12 @@ export default function SearchBar({
     e.preventDefault();
     const q = query.trim();
     if (!q) return;
+
+    trackTikTokEvent(
+      "Search",
+      { query: q },
+      { eventID: `search:${q.toLowerCase()}`, identify: false },
+    );
 
     if (results.length === 1) {
       handleSelect();

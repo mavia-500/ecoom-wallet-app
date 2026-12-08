@@ -4,12 +4,13 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Privacy Policy | Hilyah Leather Wallets Pakistan",
   description:
-    "Hilyah privacy policy: how we collect and use your name, phone, address, and email to fulfill leather wallet orders in Pakistan.",
+    "Hilyah privacy policy: how we collect and use your name, phone, address, email, and website analytics (including advertising pixels) for leather wallet orders in Pakistan.",
   path: "/privacy",
   keywords: [
     "Hilyah privacy policy",
     "wallet store privacy Pakistan",
     "customer data policy",
+    "cookies and pixels",
   ],
 });
 
@@ -36,7 +37,9 @@ export default function PrivacyPolicyPage() {
         <p className="leading-7 text-[var(--ink-soft)]">
           We only collect what we need to fulfill your order: name, phone number,
           delivery address, and email (if you provide it or subscribe to our
-          newsletter).
+          newsletter). When you browse our website, we may also collect limited
+          technical and usage data (such as pages viewed, device or browser type,
+          and approximate location) through cookies and advertising pixels.
         </p>
       </section>
 
@@ -50,8 +53,34 @@ export default function PrivacyPolicyPage() {
         <p className="leading-7 text-[var(--ink-soft)]">
           Your information is used for order confirmation, delivery updates,
           customer support, and (if you opted in) newsletter updates about sales
-          and new products. We do not sell or share your data with third parties
-          for marketing.
+          and new products. Website analytics and advertising pixels help us
+          understand how customers use the site, measure ad performance, and show
+          more relevant offers. We do not sell your personal data.
+        </p>
+      </section>
+
+      <section
+        className="mt-6 space-y-4 bg-[var(--surface)] p-6 sm:p-8"
+        style={{ border: "1px solid var(--line)" }}
+      >
+        <h2 className="font-display text-2xl font-semibold text-[var(--ink)]">
+          Cookies, pixels &amp; advertising partners
+        </h2>
+        <p className="leading-7 text-[var(--ink-soft)]">
+          Our website uses cookies and tracking pixels from partners such as Meta
+          (Facebook/Instagram), TikTok, Google Analytics / Google Tag Manager, and
+          Microsoft Clarity. These tools may collect or receive information about
+          your visit—for example pages you view, products you look at or add to
+          cart, checkout activity, and order details—and may also receive hashed
+          contact details you enter (such as phone or email) to improve ad matching
+          and measure conversions.
+        </p>
+        <p className="leading-7 text-[var(--ink-soft)]">
+          This data is used by us and these partners to run and improve our ads,
+          analyze traffic, and prevent fraud. Each partner processes data under
+          their own privacy policy. You can limit tracking through your browser
+          settings, device ad settings, or the privacy / opt-out tools offered by
+          Meta, TikTok, Google, and Microsoft.
         </p>
       </section>
 

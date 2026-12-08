@@ -8,6 +8,7 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import Providers from "@/components/Providers";
 import JsonLd from "@/components/JsonLd";
 import MetaPixel from "@/components/MetaPixel";
+import TikTokPixel from "@/components/TikTokPixel";
 import MicrosoftClarity from "@/components/MicrosoftClarity";
 import GoogleTagManager from "@/components/GoogleTagManager";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
@@ -112,6 +113,7 @@ export default function RootLayout({
     <html lang="en-PK">
       <body className="antialiased">
         <MetaPixel />
+        <TikTokPixel />
         <MicrosoftClarity />
         <GoogleTagManager />
         <GoogleAnalytics />
