@@ -201,12 +201,96 @@ export function ensureTikTokStub() {
   };
 }
 
+const TTCLID_KEY = "hilyah_ttclid";
+const CAPI_BROWSER_EVENTS = new Set([
+  "ViewContent",
+  "AddToCart",
+  "InitiateCheckout",
+]);
+
+/** Persist ttclid from TikTok ad landing URLs for Events API matching. */
+export function captureTikTokClickId() {
+  if (typeof window === "undefined") return;
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("ttclid");
+    if (fromUrl) {
+      window.localStorage.setItem(TTCLID_KEY, fromUrl);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function getStoredTtclid(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(TTCLID_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function readBrowserCookie(name: string): string {
+  if (typeof document === "undefined") return "";
+  const parts = document.cookie.split(";").map((p) => p.trim());
+  const match = parts.find((p) => p.startsWith(`${name}=`));
+  if (!match) return "";
+  return decodeURIComponent(match.slice(name.length + 1));
+}
+
+/**
+ * Fire-and-forget server Events API mirror (same event_id as browser Pixel).
+ * Purchase is sent from /api/order instead (richer PII).
+ */
+function mirrorTikTokCapi(
+  event: string,
+  params: TikTokEventParams | undefined,
+  options: TrackOptions | undefined,
+  eventID: string,
+) {
+  if (!CAPI_BROWSER_EVENTS.has(event)) return;
+
+  const body = JSON.stringify({
+    event,
+    eventId: eventID,
+    value: params?.value,
+    currency: params?.currency || "PKR",
+    contents: params?.contents,
+    orderId: params?.order_id,
+    email: options?.email,
+    phone: options?.phone,
+    externalId: getMetaVisitorId() || "",
+    ttp: readBrowserCookie("_ttp"),
+    ttclid: getStoredTtclid(),
+    url: window.location.href,
+  });
+
+  try {
+    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+      const blob = new Blob([body], { type: "application/json" });
+      if (navigator.sendBeacon("/api/tiktok-events", blob)) return;
+    }
+  } catch {
+    // fall through to fetch
+  }
+
+  void fetch("/api/tiktok-events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => {
+    // never block UX
+  });
+}
+
 /** Boot pixel once: load SDK + initial PageView. */
 export function bootTikTokPixel() {
   if (typeof window === "undefined") return;
   if (window.__hilyahTikTokInit) return;
   window.__hilyahTikTokInit = true;
 
+  captureTikTokClickId();
   ensureTikTokStub();
   window.ttq.load(TIKTOK_PIXEL_ID);
   window.ttq.page();
@@ -229,6 +313,8 @@ export function trackTikTokEvent(
   if (fired?.has(dedupeKey)) return;
 
   const shouldIdentify = options?.identify !== false;
+  const resolvedEventId =
+    eventID || `${event}:${stableParamsKey(params)}:${bucket}`;
 
   const fire = async () => {
     if (!window.ttq) return false;
@@ -257,6 +343,9 @@ export function trackTikTokEvent(
     } else {
       window.ttq.track(event);
     }
+
+    // Mirror to Events API after browser track (deduped by event_id).
+    mirrorTikTokCapi(event, params, options, resolvedEventId);
     return true;
   };
 
@@ -264,6 +353,7 @@ export function trackTikTokEvent(
   ensureTikTokStub();
   if (!window.__hilyahTikTokInit) {
     window.__hilyahTikTokInit = true;
+    captureTikTokClickId();
     window.ttq.load(TIKTOK_PIXEL_ID);
   }
 

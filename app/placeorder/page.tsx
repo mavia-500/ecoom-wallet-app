@@ -13,6 +13,20 @@ import {
 import { trackTikTokEvent } from "@/lib/tiktokPixel";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
+function readTtclid(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("ttclid");
+    if (fromUrl) {
+      window.localStorage.setItem("hilyah_ttclid", fromUrl);
+      return fromUrl;
+    }
+    return window.localStorage.getItem("hilyah_ttclid") || "";
+  } catch {
+    return "";
+  }
+}
+
 interface FormData {
   fullName: string;
   email: string;
@@ -121,6 +135,7 @@ function PlaceOrderContent() {
           formData,
           cartItems: orderItems,
           metaExternalId: getMetaVisitorId() || "",
+          ttclid: readTtclid(),
         }),
       });
       const data = (await res.json()) as {

@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import dbConnect from "@/config/db";
 import Orders from "@/models/order";
 import { sendMetaCapiPurchase } from "@/lib/metaCapi";
+import { sendTikTokCapiPurchase } from "@/lib/tiktokCapi";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -234,6 +235,23 @@ export async function POST(req: Request) {
 
   // Await CAPI before responding — background void calls are often killed on
   // Vercel/serverless right after the HTTP response is sent.
+  const cookieHeader = req.headers.get("cookie");
+  const clientUserAgent = req.headers.get("user-agent");
+  const clientIp =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip");
+  const contentIds = lines.map(
+    (line) => `${line.category || "product"}_${line.id}`,
+  );
+  const tiktokContents = lines.map((line) => ({
+    content_id: `${line.category || "product"}_${line.id}`,
+    content_type: "product",
+    content_name: line.title,
+    content_category: String(line.category || "product"),
+    price: line.unit,
+    num_items: line.qty,
+  }));
+
   let capiSent = false;
   let capiReason = "not_attempted";
   try {
@@ -242,9 +260,7 @@ export async function POST(req: Request) {
       value: total,
       currency: "PKR",
       contentName: lines.map((line) => line.title).join(", "),
-      contentIds: lines.map(
-        (line) => `${line.category || "product"}_${line.id}`,
-      ),
+      contentIds,
       numItems: lines.reduce((sum, line) => sum + line.qty, 0),
       fullName,
       email,
@@ -252,11 +268,9 @@ export async function POST(req: Request) {
       city,
       province,
       externalId: metaExternalId,
-      cookieHeader: req.headers.get("cookie"),
-      clientUserAgent: req.headers.get("user-agent"),
-      clientIp:
-        req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        req.headers.get("x-real-ip"),
+      cookieHeader,
+      clientUserAgent,
+      clientIp,
       eventSourceUrl: "https://www.hilyah.online/placeorder",
     });
     capiSent = capi.sent;
@@ -269,6 +283,35 @@ export async function POST(req: Request) {
     console.error("Meta CAPI send skipped/failed:", error);
   }
 
+  let tiktokCapiSent = false;
+  let tiktokCapiReason = "not_attempted";
+  try {
+    const ttclid =
+      typeof body.ttclid === "string" ? body.ttclid.trim() : "";
+    const tiktok = await sendTikTokCapiPurchase({
+      orderId,
+      value: total,
+      currency: "PKR",
+      contents: tiktokContents,
+      email,
+      phone,
+      externalId: metaExternalId,
+      cookieHeader,
+      ttclid,
+      clientUserAgent,
+      clientIp,
+      eventSourceUrl: "https://www.hilyah.online/placeorder",
+    });
+    tiktokCapiSent = tiktok.sent;
+    tiktokCapiReason = tiktok.reason;
+    if (!tiktok.sent) {
+      console.warn("TikTok Events API Purchase not sent:", tiktok.reason);
+    }
+  } catch (error) {
+    tiktokCapiReason = "exception";
+    console.error("TikTok Events API send skipped/failed:", error);
+  }
+
   if (emailed || saved) {
     return NextResponse.json(
       {
@@ -278,6 +321,8 @@ export async function POST(req: Request) {
         saved,
         capiSent,
         capiReason,
+        tiktokCapiSent,
+        tiktokCapiReason,
         ...flags,
       },
       { status: 200 },

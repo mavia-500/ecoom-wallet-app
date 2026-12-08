@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { bootTikTokPixel } from "@/lib/tiktokPixel";
+import { bootTikTokPixel, captureTikTokClickId } from "@/lib/tiktokPixel";
 
 /**
  * Loads TikTok Pixel after first paint (same 8s delay as Meta/GA/Clarity)
@@ -15,6 +15,8 @@ export default function TikTokPixel() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    // Capture ad click id immediately (even before deferred pixel boot).
+    captureTikTokClickId();
     if (window.__hilyahTikTokInit) return;
 
     const onCheckout = window.location.pathname.startsWith("/placeorder");
