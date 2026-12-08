@@ -10,6 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import MetaPixel from "@/components/MetaPixel";
 import MicrosoftClarity from "@/components/MicrosoftClarity";
 import GoogleTagManager from "@/components/GoogleTagManager";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import DeferredPurchaseNotification from "@/components/DeferredPurchaseNotification";
 import { getSearchIndex } from "@/lib/catalog";
@@ -113,6 +114,7 @@ export default function RootLayout({
         <MetaPixel />
         <MicrosoftClarity />
         <GoogleTagManager />
+        <GoogleAnalytics />
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <Providers>
           <AnnouncementBar />
