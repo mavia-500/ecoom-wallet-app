@@ -14,6 +14,7 @@ import {
   productSlug,
 } from "@/lib/productSlug";
 import { extraReviewMeta } from "@/data/extraReviews";
+import { applySiteSalePricing } from "@/lib/pricing";
 
 type Props = { params: Promise<{ product: string }> };
 
@@ -25,13 +26,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { product } = await params;
-  const item = findProductByParam(bifoldProducts, product);
+  const found = findProductByParam(bifoldProducts, product);
+  const item = found ? applySiteSalePricing(found) : found;
   return productMetadata(item, "bifoldwallet", "Bi-Fold Wallet");
 }
 
 export default async function BifoldProductPage({ params }: Props) {
   const { product } = await params;
-  const item = findProductByParam(bifoldProducts, product) || null;
+  const found = findProductByParam(bifoldProducts, product);
+  const item = found ? applySiteSalePricing(found) : null;
 
   return (
     <>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import CardImageCarousel from "@/components/CardImageCarousel";
 import AddToCartButton from "@/components/AddToCartButton";
 import { productHref } from "@/lib/productSlug";
+import { applySiteSalePricingToList } from "@/lib/pricing";
 
 type PremiumItem = {
   id: number;
@@ -14,7 +15,7 @@ type PremiumItem = {
 };
 
 /** Highest-priced pieces across the catalog. */
-const premiumItems: PremiumItem[] = [
+const premiumItems: PremiumItem[] = applySiteSalePricingToList([
   {
     id: 16,
     title: "Vegetable Leather  Wallet",
@@ -69,7 +70,7 @@ const premiumItems: PremiumItem[] = [
     discountedPrice: 0,
     category: "longwallet",
   },
-];
+]);
 
 function PremiumCard({
   item,

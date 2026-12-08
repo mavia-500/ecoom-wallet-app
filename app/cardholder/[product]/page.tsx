@@ -14,6 +14,7 @@ import {
   productSlug,
 } from "@/lib/productSlug";
 import { extraReviewMeta } from "@/data/extraReviews";
+import { applySiteSalePricing } from "@/lib/pricing";
 
 type Props = { params: Promise<{ product: string }> };
 
@@ -25,13 +26,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { product } = await params;
-  const item = findProductByParam(cardholderProducts, product);
+  const found = findProductByParam(cardholderProducts, product);
+  const item = found ? applySiteSalePricing(found) : found;
   return productMetadata(item, "cardholder", "Card Holder");
 }
 
 export default async function CardholderProductPage({ params }: Props) {
   const { product } = await params;
-  const item = findProductByParam(cardholderProducts, product) || null;
+  const found = findProductByParam(cardholderProducts, product);
+  const item = found ? applySiteSalePricing(found) : null;
 
   return (
     <>

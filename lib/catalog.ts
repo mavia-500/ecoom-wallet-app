@@ -9,6 +9,7 @@ import {
   type CatalogProduct,
   type SearchProduct,
 } from "@/lib/searchClient";
+import { applySiteSalePricing } from "@/lib/pricing";
 
 export { categoryLabel, searchProducts, type CatalogProduct, type SearchProduct };
 
@@ -24,8 +25,17 @@ function slim(
   }>,
   category: string
 ): CatalogProduct[] {
-  return products.map(
-    ({ id, title, description, image, color, price, discountedPrice }) => ({
+  return products.map((product) => {
+    const {
+      id,
+      title,
+      description,
+      image,
+      color,
+      price,
+      discountedPrice,
+    } = applySiteSalePricing(product);
+    return {
       id,
       title,
       description,
@@ -34,8 +44,8 @@ function slim(
       price,
       discountedPrice,
       category,
-    })
-  );
+    };
+  });
 }
 
 /** Listing cards only drops reviews so category pages stay light. */
@@ -51,8 +61,8 @@ export function forCategoryList(
     reviews?: unknown;
   }>
 ) {
-  return products.map(
-    ({ id, title, description, image, color, price, discountedPrice }) => ({
+  return products.map((product) => {
+    const {
       id,
       title,
       description,
@@ -60,8 +70,17 @@ export function forCategoryList(
       color,
       price,
       discountedPrice,
-    })
-  );
+    } = applySiteSalePricing(product);
+    return {
+      id,
+      title,
+      description,
+      image,
+      color,
+      price,
+      discountedPrice,
+    };
+  });
 }
 
 /** Listing catalog without reviews (keeps client JS small). */

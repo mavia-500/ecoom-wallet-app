@@ -380,21 +380,6 @@ const bifoldProducts: Product[] = [
     reviews: generateReviews(7, "bifold"),
   },
   {
-    id: 10,
-    title: "Premium Wallet for Men",
-    description:
-      "Card Slots. Window Compartment. Cash Compartment. Cow Leather. 100%",
-    image: [
-     "/assets/bifold/3.jpg",
-     "/assets/bifold/as.jpg",
-    ],
-    color: "Blue",
-    price: 1400,
-    discountedPrice: 200,
-    stock: 4,
-    reviews: generateReviews(10, "bifold"),
-  },
-  {
     id: 11,
     title: "juela Leather Wallet",
     description:

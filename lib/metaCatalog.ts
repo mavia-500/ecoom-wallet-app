@@ -5,6 +5,7 @@ import longwalletProducts from "@/data/longwalletProducts";
 import giftProducts from "@/data/giftProducts";
 import { SITE_DEFAULT_URL, SITE_NAME } from "@/lib/site";
 import { productHref } from "@/lib/productSlug";
+import { applySiteSalePricing } from "@/lib/pricing";
 
 /**
  * Meta Commerce requires `image_link` (single JPEG/PNG URL) and optional
@@ -115,8 +116,9 @@ function toItem(
   categoryPath: string,
   productType: string,
 ): MetaCatalogItem {
-  const finalPrice = product.price - product.discountedPrice;
-  const hasSale = product.discountedPrice > 0;
+  const priced = applySiteSalePricing(product);
+  const finalPrice = priced.price - priced.discountedPrice;
+  const hasSale = priced.discountedPrice > 0;
   const images = toAbsoluteImages(
     product.image?.length ? product.image : ["/images/logo1.jpg"],
   );
@@ -132,7 +134,7 @@ function toItem(
     description: cleanText(product.description).slice(0, 5000),
     availability: inStock ? "in stock" : "out of stock",
     condition: "new",
-    price: `${product.price.toFixed(2)} PKR`,
+    price: `${priced.price.toFixed(2)} PKR`,
     sale_price: hasSale ? `${finalPrice.toFixed(2)} PKR` : "",
     link: feedAbsoluteUrl(productPath),
     image_link: images[0] ?? "",

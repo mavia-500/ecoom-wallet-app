@@ -13,6 +13,7 @@ import {
   productHref,
   productSlug,
 } from "@/lib/productSlug";
+import { applySiteSalePricing } from "@/lib/pricing";
 
 type Props = { params: Promise<{ product: string }> };
 
@@ -24,13 +25,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { product } = await params;
-  const item = findProductByParam(giftProducts, product);
+  const found = findProductByParam(giftProducts, product);
+  const item = found ? applySiteSalePricing(found) : found;
   return productMetadata(item, "gifts", "Gift");
 }
 
 export default async function GiftProductPage({ params }: Props) {
   const { product } = await params;
-  const item = findProductByParam(giftProducts, product) || null;
+  const found = findProductByParam(giftProducts, product);
+  const item = found ? applySiteSalePricing(found) : null;
 
   return (
     <>

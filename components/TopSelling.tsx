@@ -2,6 +2,7 @@ import Link from "next/link";
 import CardImageCarousel from "@/components/CardImageCarousel";
 import AddToCartButton from "@/components/AddToCartButton";
 import { productHref } from "@/lib/productSlug";
+import { applySiteSalePricingToList } from "@/lib/pricing";
 
 type TopItem = {
   id: number;
@@ -13,7 +14,7 @@ type TopItem = {
   category: string;
 };
 
-const topItems: TopItem[] = [
+const topItems: TopItem[] = applySiteSalePricingToList([
   {
     id: 33,
     title: "Honey Tan Slim Minimalist Bifold",
@@ -72,7 +73,7 @@ const topItems: TopItem[] = [
     discountedPrice: 0,
     category: "bifoldwallet",
   },
-];
+]);
 
 function TopSellingCard({
   item,

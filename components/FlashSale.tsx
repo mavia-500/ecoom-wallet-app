@@ -3,6 +3,7 @@ import CardImageCarousel from "@/components/CardImageCarousel";
 import SaleCountdown from "@/components/SaleCountdown";
 import AddToCartButton from "@/components/AddToCartButton";
 import { productHref } from "@/lib/productSlug";
+import { applySiteSalePricingToList } from "@/lib/pricing";
 
 type SaleItem = {
   id: number;
@@ -14,7 +15,7 @@ type SaleItem = {
   category: string;
 };
 
-const saleItems: SaleItem[] = [
+const saleItems: SaleItem[] = applySiteSalePricingToList([
   {
     id: 36,
     title: "Charcoal Snap Flap Card Holder",
@@ -69,7 +70,7 @@ const saleItems: SaleItem[] = [
     discountedPrice: 1800,
     category: "bifoldwallet",
   },
-];
+]);
 
 function SaleCard({ item }: { item: SaleItem }) {
   const finalPrice = item.price - item.discountedPrice;
