@@ -12,6 +12,8 @@ const keys = [
   "MONGO_URI",
   "NEXT_PUBLIC_SITE_URL",
   "JWT_SECRET",
+  "META_CAPI_ACCESS_TOKEN",
+  "TIKTOK_EVENTS_ACCESS_TOKEN",
 ];
 
 const lines = [];
