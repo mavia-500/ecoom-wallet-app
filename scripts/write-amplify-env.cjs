@@ -14,6 +14,8 @@ const keys = [
   "JWT_SECRET",
   "META_CAPI_ACCESS_TOKEN",
   "TIKTOK_EVENTS_ACCESS_TOKEN",
+  "TIKTOK_EVENTS_PROXY_URL",
+  "TIKTOK_EVENTS_PROXY_KEY",
 ];
 
 const lines = [];

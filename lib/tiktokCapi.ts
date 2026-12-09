@@ -138,13 +138,20 @@ export async function sendTikTokCapiEvent(input: TikTokCapiEventInput) {
     ],
   };
 
+  // TikTok rejects requests from banned countries (our Amplify region is Mumbai),
+  // so route through a forwarder outside India when configured.
+  const proxyUrl = process.env.TIKTOK_EVENTS_PROXY_URL?.trim();
+  const proxyKey = process.env.TIKTOK_EVENTS_PROXY_KEY?.trim();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "Access-Token": token,
+  };
+  if (proxyUrl && proxyKey) headers["X-Proxy-Key"] = proxyKey;
+
   try {
-    const res = await fetch(TIKTOK_EVENTS_ENDPOINT, {
+    const res = await fetch(proxyUrl || TIKTOK_EVENTS_ENDPOINT, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Access-Token": token,
-      },
+      headers,
       body: JSON.stringify(payload),
     });
     const text = await res.text().catch(() => "");
