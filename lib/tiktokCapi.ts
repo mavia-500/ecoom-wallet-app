@@ -147,14 +147,21 @@ export async function sendTikTokCapiEvent(input: TikTokCapiEventInput) {
       },
       body: JSON.stringify(payload),
     });
-    const json = (await res.json().catch(() => ({}))) as {
-      code?: number;
-      message?: string;
-      data?: unknown;
-    };
+    const text = await res.text().catch(() => "");
+    let json: { code?: number; message?: string; data?: unknown } = {};
+    try {
+      json = JSON.parse(text);
+    } catch {
+      // Non-JSON body (e.g. HTML error page); logged raw below.
+    }
     // TikTok returns HTTP 200 with code 0 on success.
     if (!res.ok || (typeof json.code === "number" && json.code !== 0)) {
-      console.error("TikTok Events API failed:", json);
+      console.error(
+        "TikTok Events API failed:",
+        res.status,
+        res.statusText,
+        text.slice(0, 500),
+      );
       return {
         sent: false,
         reason: "api_error" as const,
