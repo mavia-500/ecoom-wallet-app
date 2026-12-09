@@ -1,0 +1,28 @@
+# fly.toml app configuration file generated for hilyah-whatsapp-bot on 2026-12-09T22:33:50+05:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'hilyah-whatsapp-bot'
+primary_region = 'sin'
+
+[build]
+[env]
+  AUTH_DIR = '/data/auth_info'
+  PORT = '8080'
+
+[[mounts]]
+  source = 'wa_auth'
+  destination = '/data'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'off'
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '256mb'
+  cpus = 1

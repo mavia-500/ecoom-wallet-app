@@ -1,0 +1,11 @@
+# Not needed on AWS Amplify — WhatsApp bot runs on Fly.io
+whatsapp-bot/
+
+# Local / build junk
+.vscode/
+*.tsbuildinfo
+media-archive/
+.tmp-ffmpeg/
+.tmp-lh/
+.tmp-lh2/
+.tmp-perf/

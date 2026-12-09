@@ -14,6 +14,8 @@ const keys = [
   "JWT_SECRET",
   "META_CAPI_ACCESS_TOKEN",
   "TIKTOK_EVENTS_ACCESS_TOKEN",
+  "WHATSAPP_BOT_URL",
+  "WHATSAPP_BOT_SECRET",
 ];
 
 const lines = [];

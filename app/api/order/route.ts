@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import nodemailer from "nodemailer";
 import dbConnect from "@/config/db";
 import Orders from "@/models/order";
 import { sendMetaCapiPurchase } from "@/lib/metaCapi";
 import { sendTikTokCapiPurchase } from "@/lib/tiktokCapi";
+import { sendWhatsAppOrderConfirmation } from "@/lib/whatsappBot";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -313,6 +314,31 @@ export async function POST(req: Request) {
   }
 
   if (emailed || saved) {
+    // Send WhatsApp after the success response so checkout is not blocked.
+    const productNames = lines.map(
+      (line) => `${line.title} (Qty: ${line.qty})`,
+    );
+    after(async () => {
+      try {
+        const wa = await sendWhatsAppOrderConfirmation({
+          phone,
+          fullName,
+          orderId,
+          total,
+          productNames,
+        });
+        if (!wa.sent) {
+          console.warn(
+            "WhatsApp order confirmation not sent:",
+            wa.reason,
+            "detail" in wa ? wa.detail : "",
+          );
+        }
+      } catch (error) {
+        console.error("WhatsApp confirmation skipped/failed:", error);
+      }
+    });
+
     return NextResponse.json(
       {
         message: "Order placed successfully!",
@@ -323,6 +349,7 @@ export async function POST(req: Request) {
         capiReason,
         tiktokCapiSent,
         tiktokCapiReason,
+        whatsappQueued: true,
         ...flags,
       },
       { status: 200 },

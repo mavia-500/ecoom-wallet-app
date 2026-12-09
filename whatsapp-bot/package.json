@@ -1,0 +1,15 @@
+{
+  "name": "hilyah-whatsapp-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@cacheable/node-cache": "^3.1.1",
+    "@whiskeysockets/baileys": "^7.2.0",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
