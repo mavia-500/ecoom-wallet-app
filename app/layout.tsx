@@ -112,8 +112,8 @@ export default function RootLayout({
   return (
     <html lang="en-PK">
       <body className="antialiased">
-        {/* <MetaPixel /> */}
-        {/* <TikTokPixel /> */}
+        <MetaPixel />
+        <TikTokPixel />
         <MicrosoftClarity />
         <GoogleTagManager />
         <GoogleAnalytics />
