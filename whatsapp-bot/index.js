@@ -20,7 +20,7 @@ import P from "pino";
 
 const PORT = Number(process.env.PORT || 3100);
 const SECRET = (process.env.WHATSAPP_BOT_SECRET || "change-me").trim();
-// Fly.io volume mount uses /data so QR session survives restarts.
+// Override with AUTH_DIR on Oracle/VPS if you want a custom session path.
 const AUTH_DIR = process.env.AUTH_DIR || "./auth_info";
 
 const logger = P({ level: "silent" });
@@ -172,7 +172,7 @@ const server = http.createServer(async (req, res) => {
 
 await startSocket();
 server.listen(PORT, () => {
-  console.log(`Unofficial WhatsApp bot (Baileys 7) on http://127.0.0.1:${PORT}`);
+  console.log(`Unofficial WhatsApp bot (Baileys 7) on http://0.0.0.0:${PORT}`);
   console.log("GET /health  POST /send");
-  console.log("If sends still fail: stop bot, delete whatsapp-bot/auth_info, then npm start and re-scan QR.");
+  console.log("If sends fail: delete auth_info, restart, and re-scan QR.");
 });

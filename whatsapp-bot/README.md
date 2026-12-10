@@ -1,17 +1,50 @@
-﻿# Hilyah WhatsApp bot - Fly.io
+﻿# Hilyah WhatsApp bot - Oracle Always Free
 
-## Deploy steps
+Unofficial WhatsApp Web bot (Baileys). Ban risk - use a spare number.
 
-1. Install Fly CLI, then: fly auth login
-2. cd whatsapp-bot
-3. fly launch --no-deploy --name hilyah-whatsapp-bot --region sin
-4. fly volumes create wa_auth --size 1 --region sin
-5. fly secrets set WHATSAPP_BOT_SECRET=change-me
-6. fly deploy
-7. fly logs  (scan QR from WhatsApp Linked Devices)
-8. Amplify env:
-   WHATSAPP_BOT_URL=https://hilyah-whatsapp-bot.fly.dev
-   WHATSAPP_BOT_SECRET=same-secret
-   Then redeploy Amplify.
+## 1. Oracle account
+https://www.oracle.com/cloud/free/ - sign up, open Cloud Console.
 
-Keep auto_stop off so WhatsApp stays connected. Fly free allowance is limited.
+## 2. Create Always Free VM
+Compute -> Instances -> Create instance
+- Ubuntu 22.04 or 24.04
+- Always Free shape (A1.Flex or E2.1.Micro)
+- Public IP on
+- Download SSH private key
+- Copy Public IP when Running
+
+## 3. Open port 3100
+Subnet -> Security List -> Ingress: TCP 3100 from 0.0.0.0/0
+
+On VM after SSH:
+sudo iptables -I INPUT -p tcp --dport 3100 -j ACCEPT
+
+## 4. SSH (Windows PowerShell)
+ssh -i "path\to\private-key.key" ubuntu@YOUR_PUBLIC_IP
+
+## 5. Install Node 20
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+## 6. Upload bot (from PC)
+scp -i "path\to\private-key.key" -r "C:\Users\Mahvia Sajjad\Desktop\ecoom-wallet-app\whatsapp-bot" ubuntu@YOUR_PUBLIC_IP:~/
+
+## 7. Run on server
+cd ~/whatsapp-bot
+rm -rf node_modules
+npm install
+export WHATSAPP_BOT_SECRET=change-me
+export PORT=3100
+npm start
+# Scan QR: WhatsApp -> Linked Devices
+# Ctrl+C then:
+sudo npm install -g pm2
+WHATSAPP_BOT_SECRET=change-me PORT=3100 pm2 start index.js --name hilyah-wa
+pm2 save
+pm2 startup
+
+## 8. Amplify env (redeploy)
+WHATSAPP_BOT_URL=http://YOUR_PUBLIC_IP:3100
+WHATSAPP_BOT_SECRET=change-me
+
+Test: http://YOUR_PUBLIC_IP:3100/health
