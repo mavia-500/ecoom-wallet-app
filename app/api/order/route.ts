@@ -1,4 +1,4 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import dbConnect from "@/config/db";
 import Orders from "@/models/order";
@@ -313,31 +313,43 @@ export async function POST(req: Request) {
     console.error("TikTok Events API send skipped/failed:", error);
   }
 
+  let whatsappSent = false;
+  let whatsappReason = "not_attempted";
   if (emailed || saved) {
-    // Send WhatsApp after the success response so checkout is not blocked.
+    // Await send so Amplify/serverless does not kill the request early.
+    // Cap wait so a down bot cannot hang checkout forever.
     const productNames = lines.map(
       (line) => `${line.title} (Qty: ${line.qty})`,
     );
-    after(async () => {
-      try {
-        const wa = await sendWhatsAppOrderConfirmation({
+    try {
+      const wa = await Promise.race([
+        sendWhatsAppOrderConfirmation({
           phone,
           fullName,
           orderId,
           total,
           productNames,
-        });
-        if (!wa.sent) {
-          console.warn(
-            "WhatsApp order confirmation not sent:",
-            wa.reason,
-            "detail" in wa ? wa.detail : "",
-          );
-        }
-      } catch (error) {
-        console.error("WhatsApp confirmation skipped/failed:", error);
+        }),
+        new Promise<{ sent: false; reason: string }>((resolve) =>
+          setTimeout(
+            () => resolve({ sent: false, reason: "timeout" }),
+            12_000,
+          ),
+        ),
+      ]);
+      whatsappSent = wa.sent;
+      whatsappReason = wa.reason;
+      if (!wa.sent) {
+        console.warn(
+          "WhatsApp order confirmation not sent:",
+          wa.reason,
+          "detail" in wa ? wa.detail : "",
+        );
       }
-    });
+    } catch (error) {
+      whatsappReason = "exception";
+      console.error("WhatsApp confirmation skipped/failed:", error);
+    }
 
     return NextResponse.json(
       {
@@ -349,7 +361,8 @@ export async function POST(req: Request) {
         capiReason,
         tiktokCapiSent,
         tiktokCapiReason,
-        whatsappQueued: true,
+        whatsappSent,
+        whatsappReason,
         ...flags,
       },
       { status: 200 },

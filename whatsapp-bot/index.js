@@ -171,7 +171,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 await startSocket();
-server.listen(PORT, () => {
+// Bind all interfaces so Amplify / public IP can reach the bot.
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`Unofficial WhatsApp bot (Baileys 7) on http://0.0.0.0:${PORT}`);
   console.log("GET /health  POST /send");
   console.log("If sends fail: delete auth_info, restart, and re-scan QR.");
