@@ -4,7 +4,6 @@ import dbConnect from "@/config/db";
 import Orders from "@/models/order";
 import { sendMetaCapiPurchase } from "@/lib/metaCapi";
 import { sendTikTokCapiPurchase } from "@/lib/tiktokCapi";
-import { sendWhatsAppOrderConfirmation } from "@/lib/whatsappBot";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -232,6 +231,10 @@ export async function POST(req: Request) {
     delivery: DELIVERY_CHARGE,
     total,
     emailed,
+    whatsappSent: false,
+    whatsappReason: "not_attempted",
+    whatsappMessage: "",
+    whatsappSentAt: null,
   });
 
   // Await CAPI before responding — background void calls are often killed on
@@ -313,44 +316,7 @@ export async function POST(req: Request) {
     console.error("TikTok Events API send skipped/failed:", error);
   }
 
-  let whatsappSent = false;
-  let whatsappReason = "not_attempted";
   if (emailed || saved) {
-    // Await send so Amplify/serverless does not kill the request early.
-    // Cap wait so a down bot cannot hang checkout forever.
-    const productNames = lines.map(
-      (line) => `${line.title} (Qty: ${line.qty})`,
-    );
-    try {
-      const wa = await Promise.race([
-        sendWhatsAppOrderConfirmation({
-          phone,
-          fullName,
-          orderId,
-          total,
-          productNames,
-        }),
-        new Promise<{ sent: false; reason: string }>((resolve) =>
-          setTimeout(
-            () => resolve({ sent: false, reason: "timeout" }),
-            12_000,
-          ),
-        ),
-      ]);
-      whatsappSent = wa.sent;
-      whatsappReason = wa.reason;
-      if (!wa.sent) {
-        console.warn(
-          "WhatsApp order confirmation not sent:",
-          wa.reason,
-          "detail" in wa ? wa.detail : "",
-        );
-      }
-    } catch (error) {
-      whatsappReason = "exception";
-      console.error("WhatsApp confirmation skipped/failed:", error);
-    }
-
     return NextResponse.json(
       {
         message: "Order placed successfully!",
@@ -361,8 +327,8 @@ export async function POST(req: Request) {
         capiReason,
         tiktokCapiSent,
         tiktokCapiReason,
-        whatsappSent,
-        whatsappReason,
+        whatsappSent: false,
+        whatsappReason: "disabled",
         ...flags,
       },
       { status: 200 },

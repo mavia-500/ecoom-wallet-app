@@ -16,6 +16,26 @@ interface Product {
 
 const longwalletProducts: Product[] = [
   {
+    id: 10,
+    title: "Heritage Leather Dopp Kit",
+    description:
+      "Timeless craftsmanship meets modern functionality. The Heritage Leather Dopp Kit is designed for those who appreciate refined style, exceptional quality, and everyday practicality.\n\nFeaturing a rich cognac finish, distinctive leather grain, and elegant vintage character, this travel essential reflects sophistication in every detail. Its spacious interior keeps your grooming essentials, toiletries, and personal belongings neatly organized, while the antique brass-tone zipper and sturdy leather handle complement its premium design.\n\nWhether you're preparing for a business trip, a weekend getaway, or simply organizing your daily essentials, the Heritage Leather Dopp Kit is the perfect companion for every journey.\n\nKey Features\n\nPremium Leather: Rich texture with a distinctive vintage finish.\nSpacious Interior: Ample room for grooming and travel essentials.\nAntique Brass-Tone Zipper: Elegant and secure closure.\nReinforced Stitching: Designed for long-lasting durability.\nLeather Carry Handle: Comfortable and convenient portability.\nTimeless Design: A sophisticated look that never goes out of style.",
+    image: [
+      "/assets/longwallet/heritage-leather-dopp-kit-1.jpg",
+      "/assets/longwallet/heritage-leather-dopp-kit-2.jpg",
+      "/assets/longwallet/heritage-leather-dopp-kit-3.jpg",
+      "/assets/longwallet/heritage-leather-dopp-kit-4.jpg",
+      "/assets/longwallet/heritage-leather-dopp-kit-5.jpg",
+      "/assets/longwallet/heritage-leather-dopp-kit-6.jpg",
+    ],
+    video: "/assets/longwallet/heritage-leather-dopp-kit.mp4",
+    color: "Cognac",
+    price: 11000,
+    discountedPrice: 0,
+    stock: 15,
+    reviews: generateReviews(10, "longwallet"),
+  },
+  {
     id: 2,
     title: "Attractive Leather Wallet",
     description:

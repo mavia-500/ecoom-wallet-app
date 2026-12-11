@@ -25,7 +25,7 @@ export type OrderConfirmationInput = {
   productNames?: string[];
 };
 
-function buildMessage(input: OrderConfirmationInput) {
+export function buildWhatsAppOrderMessage(input: OrderConfirmationInput) {
   const products =
     (input.productNames || []).map((n) => n.trim()).filter(Boolean).join(", ") ||
     "your items";
@@ -46,16 +46,17 @@ function buildMessage(input: OrderConfirmationInput) {
 export async function sendWhatsAppOrderConfirmation(
   input: OrderConfirmationInput,
 ) {
+  const message = buildWhatsAppOrderMessage(input);
   const baseUrl = process.env.WHATSAPP_BOT_URL?.trim().replace(/\/$/, "");
   const secret = process.env.WHATSAPP_BOT_SECRET?.trim();
 
   if (!baseUrl || !secret) {
-    return { sent: false, reason: "env_missing" as const };
+    return { sent: false, reason: "env_missing" as const, message };
   }
 
   const phone = normalizeWhatsAppPhone(input.phone);
   if (!phone || phone.length < 11) {
-    return { sent: false, reason: "invalid_phone" as const };
+    return { sent: false, reason: "invalid_phone" as const, message };
   }
 
   try {
@@ -67,7 +68,7 @@ export async function sendWhatsAppOrderConfirmation(
       },
       body: JSON.stringify({
         phone,
-        message: buildMessage(input),
+        message,
       }),
     });
 
@@ -81,12 +82,13 @@ export async function sendWhatsAppOrderConfirmation(
         sent: false,
         reason: (data.reason || "api_error") as string,
         detail: `HTTP ${res.status}`,
+        message,
       };
     }
 
-    return { sent: true, reason: "ok" as const };
+    return { sent: true, reason: "ok" as const, message };
   } catch (error) {
     console.error("WhatsApp bot request failed:", error);
-    return { sent: false, reason: "exception" as const };
+    return { sent: false, reason: "exception" as const, message };
   }
 }

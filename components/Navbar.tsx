@@ -14,7 +14,6 @@ const links = [
   { href: "/trifoldwallet", label: "Tri-Fold" },
   { href: "/longwallet", label: "Traveller Wallet" },
   { href: "/gifts", label: "Gifts" },
-  { href: "/about", label: "About Us" },
   { href: "/products", label: "All Products" },
 ];
 

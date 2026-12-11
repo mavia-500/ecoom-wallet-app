@@ -33,7 +33,7 @@ const items = [
   },
 ] as const;
 
-const HIDDEN_PREFIXES = ["/placeorder", "/admin", "/signin", "/cart"];
+const HIDDEN_PREFIXES = ["/placeorder", "/cart"];
 
 export default function MobileBottomNav() {
   const pathname = usePathname() || "";

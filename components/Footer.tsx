@@ -70,7 +70,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link href="/about" className="hover:text-[#faf9f7]">
-                  Our story
+                  About Us
                 </Link>
               </li>
               <li>

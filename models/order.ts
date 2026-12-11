@@ -24,6 +24,10 @@ export interface OrderDocument extends Document {
   delivery: number;
   total: number;
   emailed: boolean;
+  whatsappSent: boolean;
+  whatsappReason?: string;
+  whatsappMessage?: string;
+  whatsappSentAt?: Date | null;
 }
 
 const orderSchema = new Schema(
@@ -41,6 +45,10 @@ const orderSchema = new Schema(
     delivery: { type: Number, required: true },
     total: { type: Number, required: true },
     emailed: { type: Boolean, default: false },
+    whatsappSent: { type: Boolean, default: false },
+    whatsappReason: { type: String, default: "" },
+    whatsappMessage: { type: String, default: "" },
+    whatsappSentAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
