@@ -39,12 +39,16 @@ npm start
 # Scan QR: WhatsApp -> Linked Devices
 # Ctrl+C then:
 sudo npm install -g pm2
-WHATSAPP_BOT_SECRET=change-me PORT=3100 pm2 start index.js --name hilyah-wa
+WHATSAPP_BOT_SECRET=change-me PORT=3100 WHATSAPP_REPLY_WEBHOOK_URL=https://www.hilyah.online/api/whatsapp/incoming pm2 start index.js --name hilyah-wa
 pm2 save
 pm2 startup
 
 ## 8. Amplify env (redeploy)
 WHATSAPP_BOT_URL=http://YOUR_PUBLIC_IP:3100
 WHATSAPP_BOT_SECRET=change-me
+
+Customer replies (YES / NO / other) are posted to:
+WHATSAPP_REPLY_WEBHOOK_URL → /api/whatsapp/incoming
+Order fields: whatsappConfirmation = confirmed | cancelled | pending
 
 Test: http://YOUR_PUBLIC_IP:3100/health

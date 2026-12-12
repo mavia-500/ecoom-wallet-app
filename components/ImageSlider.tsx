@@ -18,6 +18,8 @@ interface ImageSliderProps {
   productTitle?: string;
   /** One path or many — each loads only after the user taps play. */
   video?: string | string[];
+  /** Optional overlay badge (e.g. Sale). */
+  badge?: React.ReactNode;
 }
 
 type Slide =
@@ -25,14 +27,14 @@ type Slide =
   | { type: "video"; src: string; poster: string };
 
 function ZoomLightbox({
-  images,
+  slides,
   imageAlts,
   index,
   onIndexChange,
   altBase,
   onClose,
 }: {
-  images: string[];
+  slides: Slide[];
   imageAlts?: string[];
   index: number;
   onIndexChange: (index: number) => void;
@@ -40,7 +42,7 @@ function ZoomLightbox({
   onClose: () => void;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const count = images.length;
+  const count = slides.length;
   const safeIndex = Math.min(Math.max(index, 0), Math.max(count - 1, 0));
   const canPrev = safeIndex > 0;
   const canNext = safeIndex < count - 1;
@@ -91,12 +93,25 @@ function ZoomLightbox({
     }
   };
 
+  const imageAltFor = (slideIndex: number) => {
+    // Image alts align with image slides only (videos are appended after).
+    let imageOrdinal = 0;
+    for (let i = 0; i <= slideIndex; i++) {
+      if (slides[i]?.type === "image") imageOrdinal++;
+    }
+    const altIndex = Math.max(0, imageOrdinal - 1);
+    return (
+      imageAlts?.[altIndex]?.trim() ||
+      `${altBase} photo ${imageOrdinal} of ${count}`
+    );
+  };
+
   return (
     <div
       className="fixed inset-0 z-[200] flex flex-col bg-[#1a1614]"
       role="dialog"
       aria-modal="true"
-      aria-label="Product image gallery"
+      aria-label="Product media gallery"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <p className="text-sm font-medium text-[#faf9f7]">
@@ -118,24 +133,34 @@ function ZoomLightbox({
           onScroll={onScroll}
           className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {images.map((src, i) => (
+          {slides.map((slide, i) => (
             <div
-              key={`${src}-${i}`}
+              key={
+                slide.type === "image"
+                  ? `lb-img-${slide.src}-${i}`
+                  : `lb-vid-${slide.src}-${i}`
+              }
               className="relative h-full w-full min-w-full flex-none snap-center px-2"
             >
               <div className="relative mx-auto h-full w-full max-w-3xl">
-                <Image
-                  src={src}
-                  alt={
-                    imageAlts?.[i]?.trim() ||
-                    `${altBase} photo ${i + 1} of ${count}`
-                  }
-                  fill
-                  sizes="100vw"
-                  className="object-contain"
-                  priority={i === safeIndex || Math.abs(i - safeIndex) <= 1}
-                  draggable={false}
-                />
+                {slide.type === "image" ? (
+                  <Image
+                    src={slide.src}
+                    alt={imageAltFor(i)}
+                    fill
+                    sizes="100vw"
+                    className="object-contain"
+                    priority={i === safeIndex || Math.abs(i - safeIndex) <= 1}
+                    draggable={false}
+                  />
+                ) : (
+                  <ProductVideo
+                    src={slide.src}
+                    poster={slide.poster}
+                    title={altBase}
+                    active={i === safeIndex}
+                  />
+                )}
               </div>
             </div>
           ))}
@@ -148,7 +173,7 @@ function ZoomLightbox({
               disabled={!canPrev}
               onClick={() => goTo(safeIndex - 1)}
               className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#faf9f7]/90 text-[#1a1614] shadow disabled:pointer-events-none disabled:opacity-30 sm:left-4"
-              aria-label="Previous image"
+              aria-label="Previous media"
             >
               <IconChevronLeft className="h-6 w-6" />
             </button>
@@ -157,7 +182,7 @@ function ZoomLightbox({
               disabled={!canNext}
               onClick={() => goTo(safeIndex + 1)}
               className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#faf9f7]/90 text-[#1a1614] shadow disabled:pointer-events-none disabled:opacity-30 sm:right-4"
-              aria-label="Next image"
+              aria-label="Next media"
             >
               <IconChevronRight className="h-6 w-6" />
             </button>
@@ -167,31 +192,49 @@ function ZoomLightbox({
 
       {count > 1 && (
         <div className="flex justify-center gap-2 overflow-x-auto px-4 py-3">
-          {images.map((src, i) => (
-            <button
-              key={`lb-thumb-${src}-${i}`}
-              type="button"
-              onClick={() => goTo(i)}
-              className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded bg-[#faf9f7]/10 transition ${
-                i === safeIndex
-                  ? "ring-2 ring-[#faf9f7]"
-                  : "opacity-55 hover:opacity-100"
-              }`}
-              aria-label={`Go to photo ${i + 1}`}
-              aria-current={i === safeIndex ? "true" : undefined}
-            >
-              <Image
-                src={src}
-                alt={
-                  imageAlts?.[i]?.trim() ||
-                  `${altBase} thumbnail ${i + 1} of ${count}`
+          {slides.map((slide, i) => {
+            const thumbSrc =
+              slide.type === "image" ? slide.src : slide.poster;
+            return (
+              <button
+                key={
+                  slide.type === "image"
+                    ? `lb-thumb-img-${slide.src}-${i}`
+                    : `lb-thumb-vid-${slide.src}-${i}`
                 }
-                fill
-                sizes="56px"
-                className="object-contain p-0.5"
-              />
-            </button>
-          ))}
+                type="button"
+                onClick={() => goTo(i)}
+                className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded bg-[#faf9f7]/10 transition ${
+                  i === safeIndex
+                    ? "ring-2 ring-[#faf9f7]"
+                    : "opacity-55 hover:opacity-100"
+                }`}
+                aria-label={
+                  slide.type === "video"
+                    ? `Go to video`
+                    : `Go to photo ${i + 1}`
+                }
+                aria-current={i === safeIndex ? "true" : undefined}
+              >
+                <Image
+                  src={thumbSrc}
+                  alt={
+                    slide.type === "video"
+                      ? `${altBase} video thumbnail`
+                      : imageAltFor(i)
+                  }
+                  fill
+                  sizes="56px"
+                  className="object-contain p-0.5"
+                />
+                {slide.type === "video" && (
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                    <IconPlay className="h-5 w-5 text-white" aria-hidden />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
@@ -301,6 +344,7 @@ const ImageSlider = ({
   imageAlts,
   productTitle,
   video,
+  badge,
 }: ImageSliderProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -362,12 +406,10 @@ const ImageSlider = ({
     setCurrentIndex(Math.round(el.scrollLeft / el.clientWidth));
   };
 
-  const currentSlide = slides[currentIndex];
-  const imageCount = safeImages.length;
-
   return (
     <div className="w-full">
       <div className="relative overflow-hidden bg-[var(--bg-deep)]">
+        {badge}
         <div
           ref={scrollerRef}
           onScroll={onScroll}
@@ -477,14 +519,11 @@ const ImageSlider = ({
         </div>
       )}
 
-      {lightboxOpen &&
-        currentSlide?.type === "image" &&
-        safeImages.length > 0 &&
-        currentIndex < safeImages.length && (
+      {lightboxOpen && slides.length > 0 && (
           <ZoomLightbox
-            images={safeImages}
+            slides={slides}
             imageAlts={imageAlts}
-            index={currentIndex}
+            index={Math.min(currentIndex, slides.length - 1)}
             altBase={altBase}
             onClose={closeLightbox}
             onIndexChange={(next) => {

@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import ImageSlider from "./ImageSlider";
 import Breadcrumbs from "./Breadcrumbs";
+import ProductSaleCountdown from "./ProductSaleCountdown";
 import { useCart } from "@/context/CartContext";
 import { extraReviewMeta, loadExtraReviews } from "@/data/extraReviews";
 import { productImageAlts } from "@/lib/imageAlt";
@@ -213,6 +214,7 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
           className="overflow-hidden bg-[var(--surface)]"
           style={{ border: "1px solid var(--line)" }}
         >
+          {hasDiscount && <ProductSaleCountdown productId={products.id} />}
           <ImageSlider
             images={products.image}
             imageAlts={productImageAlts(
@@ -223,6 +225,16 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
             )}
             productTitle={products.title}
             video={products.video}
+            badge={
+              hasDiscount ? (
+                <span
+                  className="pointer-events-none absolute left-3 top-3 z-10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#faf9f7] sm:left-4 sm:top-4 sm:text-xs"
+                  style={{ background: "var(--olive)" }}
+                >
+                  Sale {percent}% off
+                </span>
+              ) : undefined
+            }
           />
 
           {(viewingCount !== null || soldProof) && (
@@ -254,6 +266,13 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
                   </span>
                 </p>
               )}
+              <p
+                className="font-semibold text-[var(--ink)]"
+                dir="rtl"
+                lang="ur"
+              >
+                آپ قیمت ادا کرنے سے پہلے اپنا پارسل کھول کر چیک کر سکتے ہیں
+              </p>
             </div>
           )}
 
@@ -267,7 +286,7 @@ const WholeProductDetail: React.FC<WholeProductDetailProps> = ({
                   className="rounded px-2 py-1 text-xs font-semibold uppercase tracking-wide text-[#faf9f7]"
                   style={{ background: "var(--cognac)" }}
                 >
-                  {percent}% off
+                  Sale {percent}% off
                 </span>
               )}
             </div>

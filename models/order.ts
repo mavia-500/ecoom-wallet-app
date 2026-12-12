@@ -28,6 +28,10 @@ export interface OrderDocument extends Document {
   whatsappReason?: string;
   whatsappMessage?: string;
   whatsappSentAt?: Date | null;
+  /** Customer WhatsApp reply: pending | confirmed | cancelled */
+  whatsappConfirmation?: "pending" | "confirmed" | "cancelled";
+  whatsappReply?: string;
+  whatsappRepliedAt?: Date | null;
 }
 
 const orderSchema = new Schema(
@@ -49,6 +53,13 @@ const orderSchema = new Schema(
     whatsappReason: { type: String, default: "" },
     whatsappMessage: { type: String, default: "" },
     whatsappSentAt: { type: Date, default: null },
+    whatsappConfirmation: {
+      type: String,
+      enum: ["pending", "confirmed", "cancelled"],
+      default: "pending",
+    },
+    whatsappReply: { type: String, default: "" },
+    whatsappRepliedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

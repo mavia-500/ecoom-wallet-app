@@ -20,6 +20,11 @@ import P from "pino";
 
 const PORT = Number(process.env.PORT || 3100);
 const SECRET = (process.env.WHATSAPP_BOT_SECRET || "change-me").trim();
+// Site webhook that stores YES/NO/pending on the order (Amplify / Next.js).
+const WEBHOOK_URL = (
+  process.env.WHATSAPP_REPLY_WEBHOOK_URL ||
+  "https://www.hilyah.online/api/whatsapp/incoming"
+).trim();
 // Override with AUTH_DIR on Oracle/VPS if you want a custom session path.
 const AUTH_DIR = process.env.AUTH_DIR || "./auth_info";
 
@@ -83,6 +88,84 @@ async function startSocket() {
       }
     }
   });
+
+  // Capture customer replies (YES → confirmed, NO → cancelled, else → pending).
+  sock.ev.on("messages.upsert", async ({ messages, type }) => {
+    if (type !== "notify") return;
+    for (const msg of messages) {
+      try {
+        await handleIncomingReply(msg);
+      } catch (err) {
+        console.error("Reply handler error:", err?.message || err);
+      }
+    }
+  });
+}
+
+function extractMessageText(msg) {
+  const m = msg?.message;
+  if (!m) return "";
+  return (
+    m.conversation ||
+    m.extendedTextMessage?.text ||
+    m.imageMessage?.caption ||
+    m.videoMessage?.caption ||
+    m.buttonsResponseMessage?.selectedDisplayText ||
+    m.templateButtonReplyMessage?.selectedDisplayText ||
+    m.listResponseMessage?.title ||
+    ""
+  );
+}
+
+function phoneFromJid(jid) {
+  if (!jid || jid.endsWith("@g.us") || jid === "status@broadcast") return "";
+  // Linked ID (@lid) is not a phone — skip if no phone JID.
+  if (String(jid).includes("@lid")) return "";
+  const user = String(jid).split("@")[0] || "";
+  return normalizePhone(user);
+}
+
+async function forwardReplyToSite({ phone, message }) {
+  if (!WEBHOOK_URL) {
+    console.warn("WHATSAPP_REPLY_WEBHOOK_URL not set; reply not forwarded.");
+    return;
+  }
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${SECRET}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ phone, message }),
+    });
+    const data = await res.json().catch(() => ({}));
+    console.log("Reply webhook:", res.status, data);
+  } catch (err) {
+    console.error("Reply webhook failed:", err?.message || err);
+  }
+}
+
+async function handleIncomingReply(msg) {
+  if (!msg || msg.key?.fromMe) return;
+  if (msg.key?.remoteJid?.endsWith("@g.us")) return;
+
+  const text = String(extractMessageText(msg) || "").trim();
+  if (!text) return;
+
+  // Prefer classic phone JID; some accounts use @lid — try remoteJidAlt if present.
+  let phone =
+    phoneFromJid(msg.key?.remoteJid) ||
+    phoneFromJid(msg.key?.remoteJidAlt) ||
+    phoneFromJid(msg.key?.participant);
+
+  if (!phone) {
+    console.warn("Incoming reply without resolvable phone JID:", msg.key?.remoteJid);
+    return;
+  }
+
+  console.log("Incoming reply from", phone, "→", text);
+  await forwardReplyToSite({ phone, message: text });
 }
 
 async function sendPlainText({ phone, message }) {
@@ -175,5 +258,6 @@ await startSocket();
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`Unofficial WhatsApp bot (Baileys 7) on http://0.0.0.0:${PORT}`);
   console.log("GET /health  POST /send");
+  console.log("Reply webhook →", WEBHOOK_URL);
   console.log("If sends fail: delete auth_info, restart, and re-scan QR.");
 });

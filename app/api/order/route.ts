@@ -235,6 +235,9 @@ export async function POST(req: Request) {
     whatsappReason: "not_attempted",
     whatsappMessage: "",
     whatsappSentAt: null,
+    whatsappConfirmation: "pending",
+    whatsappReply: "",
+    whatsappRepliedAt: null,
   });
 
   // Await CAPI before responding — background void calls are often killed on
