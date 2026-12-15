@@ -139,10 +139,12 @@ const bifoldProducts: Product[] = [
     image: [
       "/assets/bifold/handmade-money-clip-wallet-v2-1.jpg",
       "/assets/bifold/handmade-money-clip-wallet-v2-2.jpg",
+      "/assets/bifold/handmade-money-clip-wallet-v2-3.jpg",
     ],
     imageAlts: [
       "Mustard leather money clip wallet closed front with yellow stitching",
       "Open handmade money clip wallet showing card slots and metal clip",
+      "Handmade leather money clip wallet dimensions open and closed",
     ],
     video: "/assets/bifold/handmade-money-clip-wallet.mp4",
     color: "Mustard",
@@ -161,6 +163,7 @@ const bifoldProducts: Product[] = [
       "/assets/bifold/wax-pull-up-leather-wallet-2.jpg",
       "/assets/bifold/wax-pull-up-leather-wallet-3.jpg",
       "/assets/bifold/wax-pull-up-leather-wallet-4.jpg",
+      "/assets/bifold/wax-pull-up-leather-wallet-5.jpg",
     ],
     video: "/assets/bifold/wax-pull-up-leather-wallet.mp4",
     color: "Brown",
@@ -230,6 +233,7 @@ const bifoldProducts: Product[] = [
     image: [
       "/assets/bifold/black-minimal-bifold-1.jpg",
       "/assets/bifold/black-minimal-bifold-2.jpg",
+      "/assets/bifold/black-minimal-bifold-3.jpg",
     ],
     video: "/assets/bifold/black-minimal-bifold.mp4",
     color: "Black",
