@@ -4,6 +4,7 @@ import { Schema } from "mongoose";
 interface OrderItem {
   id?: number | string;
   title: string;
+  image?: string;
   color?: string;
   qty: number;
   unit: number;

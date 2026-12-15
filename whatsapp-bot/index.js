@@ -23,8 +23,22 @@ const SECRET = (process.env.WHATSAPP_BOT_SECRET || "change-me").trim();
 // Site webhook that stores YES/NO/pending on the order (Amplify / Next.js).
 const WEBHOOK_URL = (
   process.env.WHATSAPP_REPLY_WEBHOOK_URL ||
-  "https://www.hilyah.online/api/whatsapp/incoming"
+  "https://hilyahwallet-admin.vercel.app/api/whatsapp/incoming"
 ).trim();
+// Admin cron jobs (WhatsApp queue + address checks) — no need to open admin panel.
+const ADMIN_CRON_URL = (
+  process.env.ADMIN_CRON_URL ||
+  "https://hilyahwallet-admin.vercel.app/api/cron/jobs"
+).trim();
+const ADMIN_CRON_SECRET = (
+  process.env.ADMIN_CRON_SECRET ||
+  process.env.CRON_SECRET ||
+  ""
+).trim();
+const ADMIN_CRON_INTERVAL_MS = Math.max(
+  60_000,
+  Number(process.env.ADMIN_CRON_INTERVAL_MS || 5 * 60_000) || 5 * 60_000,
+);
 // Override with AUTH_DIR on Oracle/VPS if you want a custom session path.
 const AUTH_DIR = process.env.AUTH_DIR || "./auth_info";
 
@@ -253,6 +267,62 @@ const server = http.createServer(async (req, res) => {
   send(404, { ok: false, reason: "not_found" });
 });
 
+async function runAdminCronOnce() {
+  if (!ADMIN_CRON_URL) return;
+  const headers = { Accept: "application/json" };
+  if (ADMIN_CRON_SECRET) {
+    headers.Authorization = `Bearer ${ADMIN_CRON_SECRET}`;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 55_000);
+  try {
+    const res = await fetch(ADMIN_CRON_URL, {
+      method: "GET",
+      headers,
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error(
+        "Admin cron failed:",
+        res.status,
+        data?.message || data?.reason || "",
+      );
+      return;
+    }
+    console.log(
+      "Admin cron ok:",
+      `address=${data?.addressCheckedCount ?? "?"}`,
+      `wa=${data?.confirmation?.sent ? "sent" : data?.confirmation?.reason || "?"}`,
+      `track=${data?.tracking?.sent ? "sent" : data?.tracking?.reason || "?"}`,
+    );
+  } catch (err) {
+    console.error("Admin cron error:", err?.message || err);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function startAdminCronLoop() {
+  if (!ADMIN_CRON_URL) {
+    console.log("Admin cron disabled (ADMIN_CRON_URL empty).");
+    return;
+  }
+  const mins = Math.round(ADMIN_CRON_INTERVAL_MS / 60_000);
+  console.log(
+    `Admin cron every ${mins} min →`,
+    ADMIN_CRON_URL,
+    ADMIN_CRON_SECRET ? "(auth on)" : "(no CRON_SECRET)",
+  );
+  // First run shortly after boot, then every interval.
+  setTimeout(() => {
+    runAdminCronOnce().catch(() => {});
+  }, 15_000);
+  setInterval(() => {
+    runAdminCronOnce().catch(() => {});
+  }, ADMIN_CRON_INTERVAL_MS);
+}
+
 await startSocket();
 // Bind all interfaces so Amplify / public IP can reach the bot.
 server.listen(PORT, "0.0.0.0", () => {
@@ -260,4 +330,5 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log("GET /health  POST /send");
   console.log("Reply webhook →", WEBHOOK_URL);
   console.log("If sends fail: delete auth_info, restart, and re-scan QR.");
+  startAdminCronLoop();
 });

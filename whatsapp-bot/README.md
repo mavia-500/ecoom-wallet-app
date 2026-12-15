@@ -39,7 +39,7 @@ npm start
 # Scan QR: WhatsApp -> Linked Devices
 # Ctrl+C then:
 sudo npm install -g pm2
-WHATSAPP_BOT_SECRET=change-me PORT=3100 WHATSAPP_REPLY_WEBHOOK_URL=https://www.hilyah.online/api/whatsapp/incoming pm2 start index.js --name hilyah-wa
+WHATSAPP_BOT_SECRET=change-me PORT=3100 WHATSAPP_REPLY_WEBHOOK_URL=https://hilyahwallet-admin.vercel.app/api/whatsapp/incoming ADMIN_CRON_URL=https://hilyahwallet-admin.vercel.app/api/cron/jobs ADMIN_CRON_SECRET=your-cron-secret ADMIN_CRON_INTERVAL_MS=300000 pm2 start index.js --name hilyah-wa
 pm2 save
 pm2 startup
 
@@ -50,5 +50,13 @@ WHATSAPP_BOT_SECRET=change-me
 Customer replies (YES / NO / other) are posted to:
 WHATSAPP_REPLY_WEBHOOK_URL → /api/whatsapp/incoming
 Order fields: whatsappConfirmation = confirmed | cancelled | pending
+
+## Admin jobs (no need to open admin panel)
+The bot calls the admin cron URL every 5 minutes:
+- ADMIN_CRON_URL=https://hilyahwallet-admin.vercel.app/api/cron/jobs
+- ADMIN_CRON_SECRET=same as CRON_SECRET on Vercel admin
+- ADMIN_CRON_INTERVAL_MS=300000
+
+That runs WhatsApp confirmation/tracking send-next + Gemini address checks.
 
 Test: http://YOUR_PUBLIC_IP:3100/health

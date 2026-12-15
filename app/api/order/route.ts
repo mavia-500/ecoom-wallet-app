@@ -5,6 +5,7 @@ import Orders from "@/models/order";
 import { sendMetaCapiPurchase } from "@/lib/metaCapi";
 import { sendTikTokCapiPurchase } from "@/lib/tiktokCapi";
 import { DELIVERY_CHARGE, withDelivery } from "@/lib/pricing";
+import { absoluteUrl } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,6 +80,13 @@ async function saveOrder(payload: Record<string, unknown>) {
     console.error("Order save failed:", error);
     return { saved: false, saveError };
   }
+}
+
+function savedImage(image?: string) {
+  const raw = typeof image === "string" ? image.trim() : "";
+  if (!raw) return "";
+  if (!/^https?:\/\//i.test(raw) && !raw.startsWith("/")) return "";
+  return absoluteUrl(raw);
 }
 
 function normalizeItems(body: any): CartItemPayload[] {
@@ -222,6 +230,7 @@ export async function POST(req: Request) {
     items: lines.map((line) => ({
       id: line.id,
       title: line.title,
+      image: savedImage(line.image),
       color: line.color || "",
       qty: line.qty,
       unit: line.unit,
