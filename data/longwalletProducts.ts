@@ -30,7 +30,7 @@ const longwalletProducts: Product[] = [
     ],
     video: "/assets/longwallet/heritage-leather-dopp-kit.mp4",
     color: "Cognac",
-    price: 11000,
+    price: 7000,
     discountedPrice: 0,
     stock: 15,
     reviews: generateReviews(10, "longwallet"),
